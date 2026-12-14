@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers.rates import router as rates_router
+from app.routers.telegram import router as telegram_router
 from app.services.rate_service import rate_service
 
 # Configure logging format
@@ -11,6 +12,8 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
+# httpx logs every request URL at INFO, and Telegram URLs contain the bot token.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger("cupve-api")
 
 
@@ -49,6 +52,7 @@ app.add_middleware(
 
 # Register API routers
 app.include_router(rates_router)
+app.include_router(telegram_router)
 
 
 @app.get("/")
