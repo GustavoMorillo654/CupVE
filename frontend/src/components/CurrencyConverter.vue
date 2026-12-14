@@ -34,6 +34,15 @@
       >
         Pesos ⇄ Dólares
       </button>
+      <button
+        type="button"
+        @click="$emit('configureCop')"
+        class="segmented-item !flex-none !px-3"
+        aria-label="Configurar tasas de pesos"
+      >
+        <Settings2 class="w-4 h-4" aria-hidden="true" />
+        <span class="hidden sm:inline">Tasas</span>
+      </button>
     </div>
 
     <!-- Amount fields: they trade places when the direction is swapped -->
@@ -123,7 +132,7 @@
 
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue';
-import { ArrowLeftRight } from 'lucide-vue-next';
+import { ArrowLeftRight, Settings2 } from 'lucide-vue-next';
 import type { RatesResponse, RateKey } from '../types/rates';
 import { useConverter } from '../composables/useConverter';
 import { formatNumber } from '../utils/format';
@@ -138,6 +147,7 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits<{
   (e: 'rateChange', key: RateKey): void;
+  (e: 'configureCop'): void;
 }>();
 const ratesRef = toRef(props, 'rates');
 
@@ -226,7 +236,7 @@ const appliedRateText = computed<string>(() => {
   const option = activeRateOption.value;
   if (!option) return '';
   if (targetIsUsd.value) {
-    return `1 USD = ${formatNumber(Math.round((option.sell || 3200) / 100) * 100, 0)} COP`;
+    return `1 USD = ${formatNumber(option.sell || 3200, 0, 2)} COP`;
   }
   if (isCop.value) {
     return `1 Bs. = ${formatNumber(option.buy || 0)} COP`;

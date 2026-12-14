@@ -93,7 +93,7 @@ export function useConverter(ratesRef: Ref<RatesResponse | null>) {
   const currentRateValue = computed<number>(() => {
     if (!activeRateOption.value) return 1;
     if (activeRateKey.value === 'cucuta_cop' && copTargetCurrency.value === 'USD') {
-      return activeRateOption.value.sell || 3205.0; // COP per USD
+      return activeRateOption.value.sell || 3200.0; // COP per USD
     }
     return activeRateOption.value.rate;
   });
@@ -107,7 +107,7 @@ export function useConverter(ratesRef: Ref<RatesResponse | null>) {
 
     if (activeRateKey.value === 'cucuta_cop') {
       const copVesRate = data.cucutaCop.rate || 0.3097; // Bolívares por Peso
-      const copUsdRate = data.cucutaCop.sell ? Math.round(data.cucutaCop.sell / 100) * 100 : 3200.0; // Pesos por Dólar (redondeado a 100)
+      const copUsdRate = data.cucutaCop.sell || 3200.0; // Pesos por Dólar
 
       if (copTargetCurrency.value === 'USD') {
         // Mode COP ⇄ USD
@@ -252,7 +252,7 @@ export function useConverter(ratesRef: Ref<RatesResponse | null>) {
 
     let textToCopy = '';
     if (isCop && copTargetCurrency.value === 'USD') {
-      const copUsd = formatNumber(Math.round((option.sell || 3200) / 100) * 100, 0);
+      const copUsd = formatNumber(option.sell || 3200, 0, 2);
       textToCopy = `${foreignVal} COP = $${targetVal} USD (${option.label}: 1 USD = ${copUsd} COP)`;
     } else if (isCop) {
       textToCopy = `${foreignVal} COP = Bs. ${targetVal} (${option.label}: 1 Bs. = ${formatNumber(option.buy || 0)} COP)`;

@@ -34,8 +34,7 @@
           v-if="isActive"
           class="comic-badge bg-emerald-400 text-slate-950 flex-shrink-0 !px-1.5 sm:!px-2 self-start"
         >
-          <Check class="w-3.5 h-3.5" stroke-width="3.5" />
-          <span class="hidden sm:inline">En uso</span>
+          <Check class="w-3.5 h-3.5" stroke-width="3.5" aria-hidden="true" />
         </span>
       </Transition>
     </span>
@@ -48,7 +47,7 @@
           :value="priceValue"
           class="text-[1.375rem] sm:text-3xl leading-none font-black tracking-tight text-slate-900 dark:text-white font-mono tabular-nums"
         />
-        <span v-if="cardType === 'cucuta_cop'" class="text-xs sm:text-sm font-black text-slate-600 dark:text-slate-400">por Bs.</span>
+        <span v-if="cardType === 'cucuta_cop'" class="text-xs sm:text-sm font-black whitespace-nowrap text-slate-600 dark:text-slate-400">por Bs.</span>
         <component
           :is="flash === 'up' ? ArrowUp : ArrowDown"
           v-if="flash"
@@ -105,7 +104,7 @@ const subtitle = computed<string>(() => {
     case 'binance_usdt':
       return 'Promedio P2P';
     case 'cucuta_cop':
-      return 'Frontera';
+      return props.rateItem.isManual ? 'Tasa manual' : 'Frontera';
     default:
       return 'Tasa oficial';
   }
@@ -117,7 +116,7 @@ const detail = computed<string>(() => {
     case 'binance_usdt':
       return `Compra ${formatNumber(item.buy || 0)} · Venta ${formatNumber(item.sell || 0)}`;
     case 'cucuta_cop':
-      return `1 USD ≈ ${formatNumber(Math.round((item.sell || 0) / 100) * 100, 0)} COP`;
+      return `1 USD ≈ ${formatNumber(item.sell || 0, 0, 2)} COP`;
     default:
       return `por 1 ${item.currency}`;
   }
@@ -125,6 +124,7 @@ const detail = computed<string>(() => {
 
 const freshness = computed<string>(() => {
   const item = props.rateItem;
+  if (item.isManual) return 'Fijada por ti';
   if (item.isFallback) return 'Dato anterior, fuente sin respuesta';
   if (!item.lastUpdated) return 'Reciente';
   if (isBcv.value) {

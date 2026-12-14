@@ -16,13 +16,14 @@
       @refresh="refreshManually"
     />
 
-    <main id="contenido" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-3 sm:py-5">
+    <main id="contenido" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-3 sm:py-5">
       <p class="sr-only" aria-live="polite">{{ refreshAnnouncement }}</p>
 
       <Transition name="fade" mode="out-in">
         <!-- Loading skeleton, same shape as the real layout -->
-        <div v-if="isLoading && !rates" key="skeleton" class="space-y-4" aria-busy="true" aria-label="Cargando tasas">
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <div v-if="isLoading && !rates" key="skeleton" class="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr),minmax(0,6fr)] gap-3 sm:gap-4 items-start" aria-busy="true" aria-label="Cargando tasas">
+          <div class="space-y-3 sm:space-y-4">
+          <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
             <div v-for="i in 4" :key="i" class="comic-panel p-3 sm:p-4 h-36 sm:h-44 animate-pulse flex flex-col justify-between">
               <div class="flex items-center gap-2">
                 <div class="w-8 h-8 sm:w-10 sm:h-10 skeleton-block rounded-xl"></div>
@@ -33,13 +34,12 @@
             </div>
           </div>
           <div class="h-12 w-full rounded-xl skeleton-block animate-pulse"></div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div v-for="i in 2" :key="i" class="comic-panel p-5 h-80 animate-pulse flex flex-col justify-between" :class="{ 'hidden lg:flex': i === 2 }">
-              <div class="w-40 h-6 skeleton-block rounded-lg"></div>
-              <div class="h-12 skeleton-block rounded-xl"></div>
-              <div class="h-12 skeleton-block rounded-xl"></div>
-              <div class="h-10 skeleton-block rounded-xl"></div>
-            </div>
+          </div>
+          <div class="comic-panel p-5 h-80 animate-pulse flex flex-col justify-between">
+            <div class="w-40 h-6 skeleton-block rounded-lg"></div>
+            <div class="h-12 skeleton-block rounded-xl"></div>
+            <div class="h-12 skeleton-block rounded-xl"></div>
+            <div class="h-10 skeleton-block rounded-xl"></div>
           </div>
         </div>
 
@@ -63,19 +63,29 @@
           </button>
         </div>
 
-        <div v-else key="dashboard" class="space-y-3 sm:space-y-4">
+        <div
+          v-else
+          key="dashboard"
+          class="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr),minmax(0,6fr)] gap-3 sm:gap-4 items-start"
+        >
+          <div class="space-y-3 sm:space-y-4 min-w-0">
           <!-- Rates -->
           <section aria-labelledby="rates-title" class="space-y-2">
             <div class="flex items-baseline justify-between gap-3">
               <h2 id="rates-title" class="text-sm sm:text-base font-black text-slate-900 dark:text-white">
                 Tasas de cambio
               </h2>
-              <span class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400">
-                Toca una para usarla en el conversor
-              </span>
+              <button
+                type="button"
+                class="min-h-11 px-2 -mr-2 rounded-lg inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-400 hover:underline underline-offset-2"
+                @click="isCopSettingsOpen = true"
+              >
+                <Settings2 class="w-4 h-4" aria-hidden="true" />
+                Tasas de pesos
+              </button>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
               <RateCard
                 v-for="(card, index) in rateCards"
                 :key="card.key"
@@ -104,8 +114,11 @@
             </span>
           </div>
 
-          <!-- Tool switcher (below lg) -->
-          <div class="segmented lg:hidden" role="tablist" aria-label="Herramientas">
+          </div>
+
+          <div class="space-y-3 sm:space-y-4 min-w-0">
+          <!-- Tool switcher -->
+          <div class="segmented" role="tablist" aria-label="Herramientas">
             <button
               v-for="tab in tabs"
               :key="tab.id"
@@ -123,35 +136,45 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 items-stretch">
-            <div
-              id="converter-section"
-              class="pop-in"
-              style="--i: 5"
-              :class="activeMobileTab === 'converter' ? 'panel-in-mobile' : 'hidden lg:block'"
-            >
-              <CurrencyConverter
-                ref="converterRef"
-                :rates="rates"
-                @rateChange="handleConverterRateChange"
-              />
-            </div>
+          <div
+            v-show="activeMobileTab === 'converter'"
+            id="converter-section"
+            role="tabpanel"
+            aria-labelledby="tab-converter"
+            class="panel-in"
+          >
+            <CurrencyConverter
+              ref="converterRef"
+              :rates="effectiveRates"
+              @rateChange="handleConverterRateChange"
+              @configureCop="isCopSettingsOpen = true"
+            />
+          </div>
 
-            <div
-              id="comparator-section"
-              class="pop-in"
-              style="--i: 6"
-              :class="activeMobileTab === 'comparator' ? 'panel-in-mobile' : 'hidden lg:block'"
-            >
-              <PaymentComparator :rates="rates" />
-            </div>
+          <div
+            v-for="mode in comparatorModes"
+            v-show="activeMobileTab === mode"
+            :key="mode"
+            :id="`${mode}-section`"
+            role="tabpanel"
+            :aria-labelledby="`tab-${mode}`"
+            class="panel-in"
+          >
+            <PaymentComparator :rates="effectiveRates" :mode="mode" />
+          </div>
           </div>
         </div>
       </Transition>
     </main>
 
+    <CopSettingsModal
+      :open="isCopSettingsOpen"
+      :automatic="rates?.cucutaCop ?? null"
+      @close="isCopSettingsOpen = false"
+    />
+
     <footer class="w-full border-t-2 border-slate-900 dark:border-slate-500 py-3 px-4 sm:px-6 bg-white dark:bg-slate-950 mt-auto">
-      <div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 text-center md:text-left">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 text-center md:text-left">
         <p>
           Datos referenciales de fuentes públicas (BCV y Binance P2P). Sin intermediación financiera.
         </p>
@@ -174,12 +197,14 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
-import { ExternalLink, TrendingUp, ArrowLeftRight, ShoppingBag } from 'lucide-vue-next';
+import { ExternalLink, TrendingUp, ArrowLeftRight, Percent, ShoppingCart, Settings2 } from 'lucide-vue-next';
 import HeaderNavbar from './components/HeaderNavbar.vue';
 import RateCard from './components/RateCard.vue';
 import AnimatedNumber from './components/AnimatedNumber.vue';
 import CurrencyConverter from './components/CurrencyConverter.vue';
 import PaymentComparator from './components/PaymentComparator.vue';
+import CopSettingsModal from './components/CopSettingsModal.vue';
+import { useCopRates, applyManualCop } from './composables/useCopRates';
 import { useRates } from './composables/useRates';
 import { timeAgo } from './utils/format';
 import type { RateItem, RateKey } from './types/rates';
@@ -203,8 +228,14 @@ const handleConverterRateChange = (key: RateKey) => {
   selectedRateKey.value = key;
 };
 
+const { manualCop } = useCopRates();
+const isCopSettingsOpen = ref<boolean>(false);
+
+/** Server rates with the user's own peso rates applied. */
+const effectiveRates = computed(() => applyManualCop(rates.value, manualCop.value));
+
 const rateCards = computed<{ key: RateKey; item: RateItem }[]>(() => {
-  const data = rates.value;
+  const data = effectiveRates.value;
   if (!data) return [];
   return [
     { key: 'bcv_usd', item: data.bcvUsd },
@@ -251,11 +282,13 @@ const exchangeGapAmount = computed<number>(() => {
   return rates.value.binanceUsdt.rate - rates.value.bcvUsd.rate;
 });
 
-type ToolTab = 'converter' | 'comparator';
+type ToolTab = 'converter' | 'discount' | 'igtf';
 const tabs: { id: ToolTab; label: string; icon: typeof ArrowLeftRight }[] = [
   { id: 'converter', label: 'Conversor', icon: ArrowLeftRight },
-  { id: 'comparator', label: '¿Cómo pagar?', icon: ShoppingBag },
+  { id: 'discount', label: 'Descuento', icon: Percent },
+  { id: 'igtf', label: 'Súper', icon: ShoppingCart },
 ];
+const comparatorModes = ['discount', 'igtf'] as const;
 const activeMobileTab = ref<ToolTab>('converter');
 
 /**
