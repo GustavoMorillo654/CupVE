@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 import hmac
 import logging
 import os
+import re
 from typing import Optional
 
 import httpx
@@ -41,6 +42,17 @@ def format_number(value: float, decimals: int = 2) -> str:
     return formatted.replace(",", "_").replace(".", ",").replace("_", ".")
 
 
+def parse_amount(raw_amount: str) -> Optional[float]:
+    """Parse a positive amount written the Venezuelan way (1.234,56) or with a decimal point."""
+    text = raw_amount.strip()
+    if "," in text or re.fullmatch(r"\d{1,3}(\.\d{3})+", text):
+        text = text.replace(".", "").replace(",", ".")
+    if not re.fullmatch(r"\d+(\.\d+)?", text):
+        return None
+    amount = float(text)
+    return amount if 0 < amount < float("inf") else None
+
+
 def format_date(iso_date: str) -> str:
     try:
         parsed = datetime.fromisoformat(iso_date.replace("Z", "+00:00"))
@@ -77,11 +89,8 @@ def format_usdt_message(rates: RatesResponse) -> str:
 
 
 def format_conversion_message(rates: RatesResponse, raw_amount: str) -> str:
-    try:
-        amount = float(raw_amount.replace(",", "."))
-    except ValueError:
-        amount = 0.0
-    if amount <= 0 or amount != amount or amount == float("inf"):
+    amount = parse_amount(raw_amount)
+    if amount is None:
         return "Uso: /convertir 20"
     total = amount * rates.bcv_usd.rate
     return (
