@@ -132,13 +132,16 @@ async def send_message(chat_id: str, text: str) -> None:
     token = get_setting("TELEGRAM_BOT_TOKEN")
     if not token:
         raise RuntimeError("TELEGRAM_BOT_TOKEN is not configured")
-    async with httpx.AsyncClient(timeout=10.0) as client:
-        response = await client.post(
-            f"{TELEGRAM_API_BASE_URL}/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": text},
-        )
+    # The request URL holds the bot token, so errors never carry the URL.
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.post(
+                f"{TELEGRAM_API_BASE_URL}/bot{token}/sendMessage",
+                json={"chat_id": chat_id, "text": text},
+            )
+    except httpx.HTTPError as exc:
+        raise RuntimeError(f"Telegram sendMessage failed: {type(exc).__name__}") from None
     if response.status_code != 200:
-        # The request URL holds the bot token, so only the status is reported.
         raise RuntimeError(f"Telegram sendMessage failed with status {response.status_code}")
 
 
