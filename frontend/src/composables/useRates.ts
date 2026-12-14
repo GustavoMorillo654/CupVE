@@ -1,5 +1,6 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import type { RatesResponse } from '../types/rates';
+import { apiUrl } from '../utils/api';
 
 const STORAGE_KEY = 'cupve:rates:v1';
 const RETRY_SECONDS = 30;
@@ -53,7 +54,7 @@ export function useRates() {
       const endpoint = force ? '/api/rates/refresh' : '/api/rates';
       const method = force ? 'POST' : 'GET';
 
-      const response = await fetch(endpoint, { method });
+      const response = await fetch(apiUrl(endpoint), { method });
       if (!response.ok) {
         throw new Error(`El servidor respondió con estado ${response.status}`);
       }

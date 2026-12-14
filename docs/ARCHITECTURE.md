@@ -109,6 +109,15 @@ Todos los modelos Pydantic usan `ConfigDict(populate_by_name=True, serialize_by_
 
 ---
 
-## 4. Despliegue (Vercel)
+## 4. App Móvil (Capacitor Android)
+
+La capa móvil reutiliza el 100 % del frontend mediante Capacitor (`frontend/capacitor.config.ts` + `frontend/android/`):
+- **Resolución de API (`utils/api.ts`):** en web/Vite `VITE_API_BASE_URL` permanece vacío (rutas `/api/...`); en compilaciones móviles se inyecta la URL HTTPS del backend.
+- **Puente nativo (`utils/native.ts`):** sincroniza `@capacitor/status-bar` con el tema claro/oscuro, emite respuesta háptica (`@capacitor/haptics`) al seleccionar tasas/tabs/copiar y omite el registro de `sw.js` dentro de binarios nativos.
+- **Compilación automatizada:** `.github/workflows/android-apk.yml` ejecuta tests, compila el bundle web con `VITE_API_BASE_URL`, sincroniza Capacitor y genera `app-debug.apk` con Gradle.
+
+---
+
+## 5. Despliegue (Vercel)
 
 [vercel.json](file:///home/gemv-654/Documentos/UNET/PROYECTOS/CupVE/vercel.json) compila el frontend (`cd frontend && npm install && npm run build`, salida en `frontend/dist`), reescribe `/api/(.*)` hacia `/api/index.py` y programa el cron `/api/telegram/daily` (`0 13 * * *`).

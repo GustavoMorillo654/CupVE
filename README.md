@@ -147,6 +147,25 @@ npm run build
 
 ---
 
+## App Móvil (Capacitor Android)
+
+CupVE incluye soporte nativo reutilizable con **Capacitor** ([capacitor.config.ts](frontend/capacitor.config.ts), proyecto en `frontend/android/` y workflow CI en [.github/workflows/android-apk.yml](.github/workflows/android-apk.yml)).
+
+1. Define la URL de tu backend en producción (p. ej. Vercel) en `frontend/.env.mobile.local` (basado en [frontend/.env.mobile.example](frontend/.env.mobile.example)) o como variable de repositorio `VITE_API_BASE_URL` en GitHub:
+   ```bash
+   VITE_API_BASE_URL=https://tu-proyecto.vercel.app
+   ```
+2. Para generar el `.apk` sin instalar Android Studio localmente:
+   - Ve a **GitHub -> Actions -> Build Android APK -> Run workflow** e introduce tu `api_base_url` (o usa la variable `VITE_API_BASE_URL`), y descarga el artefacto `cupve-android-debug`.
+3. Si tienes Android Studio / SDK instalado localmente:
+   ```bash
+   cd frontend
+   VITE_API_BASE_URL=https://tu-proyecto.vercel.app npm run cap:sync
+   npx cap open android
+   ```
+
+---
+
 ## Endpoints de la API
 
 | Método | Endpoint | Descripción |

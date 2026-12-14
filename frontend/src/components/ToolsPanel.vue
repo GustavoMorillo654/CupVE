@@ -20,7 +20,7 @@
           role="tab"
           :aria-selected="modelValue === tab.id"
           :aria-controls="`${tab.id}-section`"
-          @click="$emit('update:modelValue', tab.id)"
+          @click="handleTabClick(tab.id)"
           class="relative z-10 segmented-item"
           :class="
             modelValue === tab.id
@@ -75,6 +75,7 @@ import { computed, ref, watch } from 'vue';
 import { ArrowLeftRight, Percent, ShoppingCart } from 'lucide-vue-next';
 import CurrencyConverter from './CurrencyConverter.vue';
 import PaymentComparator from './PaymentComparator.vue';
+import { triggerHaptic } from '../utils/native';
 import type { RatesResponse, RateKey } from '../types/rates';
 
 export type ToolTab = 'converter' | 'discount' | 'igtf';
@@ -84,11 +85,16 @@ const props = defineProps<{
   rates: RatesResponse | null;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   (e: 'update:modelValue', tab: ToolTab): void;
   (e: 'rateChange', key: RateKey): void;
   (e: 'configureCop'): void;
 }>();
+
+const handleTabClick = (tab: ToolTab): void => {
+  void triggerHaptic('light');
+  emit('update:modelValue', tab);
+};
 
 const tabs: { id: ToolTab; label: string; icon: typeof ArrowLeftRight }[] = [
   { id: 'converter', label: 'Conversor', icon: ArrowLeftRight },

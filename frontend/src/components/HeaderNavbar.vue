@@ -1,5 +1,5 @@
 <template>
-  <header class="w-full sticky top-0 z-30 py-2 sm:py-2.5 bg-white/90 dark:bg-slate-950/85 backdrop-blur-md border-b-2 border-slate-900 dark:border-slate-500 transition-colors duration-200">
+  <header class="w-full sticky top-0 z-30 pb-2 sm:pb-2.5 pt-[max(0.5rem,env(safe-area-inset-top))] sm:pt-[max(0.625rem,env(safe-area-inset-top))] bg-white/90 dark:bg-slate-950/85 backdrop-blur-md border-b-2 border-slate-900 dark:border-slate-500 transition-colors duration-200">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
       <!-- Brand Logo & Live Status -->
       <BrandLogo>

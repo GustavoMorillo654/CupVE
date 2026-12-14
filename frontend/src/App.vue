@@ -149,7 +149,7 @@
       @close="isCopSettingsOpen = false"
     />
 
-    <footer class="w-full border-t-2 border-slate-900 dark:border-slate-500 py-3 bg-white dark:bg-slate-950 mt-auto">
+    <footer class="w-full border-t-2 border-slate-900 dark:border-slate-500 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-white dark:bg-slate-950 mt-auto">
       <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 text-center md:text-left">
         <p>
           Datos referenciales de fuentes públicas (BCV y Binance P2P). Sin intermediación financiera.
@@ -181,6 +181,7 @@ import ToolsPanel, { type ToolTab } from './components/ToolsPanel.vue';
 import CopSettingsModal from './components/CopSettingsModal.vue';
 import { useCopRates, applyManualCop } from './composables/useCopRates';
 import { useRates } from './composables/useRates';
+import { triggerHaptic } from './utils/native';
 import { timeAgo } from './utils/format';
 import type { RateItem, RateKey } from './types/rates';
 
@@ -265,6 +266,7 @@ const activeToolTab = ref<ToolTab>('converter');
  * Handles selecting a rate from a dashboard card.
  */
 const handleSelectRate = (key: RateKey) => {
+  void triggerHaptic('light');
   selectedRateKey.value = key;
   activeToolTab.value = 'converter';
   toolsPanelRef.value?.selectRate(key);

@@ -1,9 +1,14 @@
 import { ref, nextTick } from 'vue';
 import { prefersReducedMotion } from '../utils/format';
+import { syncNativeStatusBar } from '../utils/native';
 
 const isDark = ref<boolean>(
   typeof document === 'undefined' || !document.documentElement.classList.contains('light')
 );
+
+if (typeof document !== 'undefined') {
+  void syncNativeStatusBar(isDark.value);
+}
 
 const applyTheme = (dark: boolean): void => {
   isDark.value = dark;
@@ -11,6 +16,7 @@ const applyTheme = (dark: boolean): void => {
   root.classList.toggle('dark', dark);
   root.classList.toggle('light', !dark);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#030712' : '#f8fafc');
+  void syncNativeStatusBar(dark);
   try {
     localStorage.setItem('theme', dark ? 'dark' : 'light');
   } catch {
