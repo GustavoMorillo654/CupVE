@@ -27,7 +27,10 @@ export function parseLocaleNumber(raw: string): number | null {
   if (!/^\d[\d.,]*$|^[.,]\d+$/.test(text)) return null;
 
   let normalized: string;
-  if (text.includes(',')) {
+  if (/^\d{1,3}(,\d{3})+\.\d+$/.test(text)) {
+    // "1,234.56": comma thousands with a dot decimal.
+    normalized = text.replace(/,/g, '');
+  } else if (text.includes(',')) {
     if ((text.match(/,/g) || []).length > 1) return null;
     normalized = text.replace(/\./g, '').replace(',', '.');
   } else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(text)) {
