@@ -4,7 +4,7 @@
     @click="$emit('select')"
     :aria-pressed="isActive"
     :aria-label="ariaLabel"
-    class="comic-panel pop-in group w-full p-3 sm:p-4 text-left flex flex-col gap-2 sm:gap-3 sm:hover:-translate-x-0.5 sm:hover:-translate-y-0.5"
+    class="comic-panel pop-in group w-full p-3 sm:p-4 xl:p-5 text-left flex flex-col gap-2 sm:gap-3 xl:gap-4 sm:hover:-translate-x-0.5 sm:hover:-translate-y-0.5"
     :class="{
       '!border-emerald-600 !shadow-[4px_4px_0px_0px_rgba(5,150,105,1)] sm:!shadow-[6px_6px_0px_0px_rgba(5,150,105,1)] dark:!border-emerald-400 dark:!shadow-[4px_4px_0px_0px_rgba(52,211,153,0.8)] sm:dark:!shadow-[6px_6px_0px_0px_rgba(52,211,153,0.8)] -translate-x-0.5 -translate-y-0.5': isActive,
     }"
@@ -22,10 +22,10 @@
         {{ rateItem.symbol === 'COP' ? '$' : rateItem.symbol }}
       </span>
       <span class="min-w-0 flex-1">
-        <span class="block font-black text-sm sm:text-base leading-tight text-slate-900 dark:text-white">
+        <span class="block font-black text-sm sm:text-base xl:text-lg leading-tight text-slate-900 dark:text-white">
           {{ rateItem.name }}
         </span>
-        <span class="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+        <span class="block text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-400">
           {{ subtitle }}
         </span>
       </span>
@@ -46,7 +46,7 @@
         <AnimatedNumber
           :value="priceValue"
           :maxDecimals="cardType === 'cucuta_cop' ? 4 : undefined"
-          class="text-[1.375rem] sm:text-3xl leading-none font-black tracking-tight text-slate-900 dark:text-white font-mono tabular-nums"
+          class="text-[1.375rem] sm:text-3xl xl:text-4xl leading-none font-black tracking-tight text-slate-900 dark:text-white font-mono tabular-nums"
         />
         <span v-if="cardType === 'cucuta_cop'" class="text-xs sm:text-sm font-black whitespace-nowrap text-slate-600 dark:text-slate-400">por Bs.</span>
         <component
@@ -57,13 +57,13 @@
           aria-hidden="true"
         />
       </span>
-      <span class="block mt-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
+      <span class="block mt-1 xl:mt-2 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-400">
         {{ detail }}
       </span>
     </span>
 
     <!-- Freshness -->
-    <span class="flex items-center gap-1.5 pt-2 border-t border-slate-900/15 dark:border-white/15 text-xs font-semibold mt-auto"
+    <span class="flex items-center gap-1.5 pt-2 xl:pt-3 border-t border-slate-900/15 dark:border-white/15 text-xs xl:text-sm font-semibold mt-auto"
       :class="rateItem.isFallback ? 'text-amber-800 dark:text-amber-300' : 'text-slate-600 dark:text-slate-400'"
     >
       <component :is="rateItem.isFallback ? AlertTriangle : Clock" class="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />

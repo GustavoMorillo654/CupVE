@@ -16,12 +16,12 @@
       @refresh="refreshManually"
     />
 
-    <main id="contenido" class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-3 sm:py-5">
+    <main id="contenido" class="flex-1 max-w-[90rem] w-full mx-auto px-3 sm:px-5 lg:px-8 py-3 sm:py-5 lg:py-8">
       <p class="sr-only" aria-live="polite">{{ refreshAnnouncement }}</p>
 
       <Transition name="fade" mode="out-in">
         <!-- Loading skeleton, same shape as the real layout -->
-        <div v-if="isLoading && !rates" key="skeleton" class="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr),minmax(0,6fr)] gap-3 sm:gap-4 items-start" aria-busy="true" aria-label="Cargando tasas">
+        <div v-if="isLoading && !rates" key="skeleton" class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6 items-start" aria-busy="true" aria-label="Cargando tasas">
           <div class="space-y-3 sm:space-y-4">
           <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
             <div v-for="i in 4" :key="i" class="comic-panel p-3 sm:p-4 h-36 sm:h-44 animate-pulse flex flex-col justify-between">
@@ -66,18 +66,20 @@
         <div
           v-else
           key="dashboard"
-          class="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr),minmax(0,6fr)] gap-3 sm:gap-4 items-start"
+          class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6 items-start"
         >
-          <div class="space-y-3 sm:space-y-4 min-w-0">
-          <!-- Rates -->
-          <section aria-labelledby="rates-title" class="space-y-2">
-            <div class="flex items-baseline justify-between gap-3">
-              <h2 id="rates-title" class="text-sm sm:text-base font-black text-slate-900 dark:text-white">
+          <!-- Rates: a plain stack on small screens, one panel on desktop -->
+          <section
+            aria-labelledby="rates-title"
+            class="min-w-0 lg:rounded-2xl lg:border-2 lg:border-slate-900 lg:bg-white lg:dark:border-slate-600 lg:dark:bg-slate-900"
+          >
+            <div class="flex items-center justify-between gap-3 lg:px-6 lg:py-3 lg:border-b-2 lg:border-slate-900 lg:dark:border-slate-600">
+              <h2 id="rates-title" class="text-sm sm:text-base lg:text-xl font-black text-slate-900 dark:text-white">
                 Tasas de cambio
               </h2>
               <button
                 type="button"
-                class="min-h-11 px-2 -mr-2 rounded-lg inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-800 dark:text-emerald-400 hover:underline underline-offset-2"
+                class="min-h-11 px-2 -mr-2 lg:mr-0 lg:px-3 rounded-lg lg:border lg:border-emerald-700/60 lg:dark:border-emerald-400/50 inline-flex items-center gap-1.5 text-xs sm:text-sm lg:text-base font-bold text-emerald-800 dark:text-emerald-400 hover:underline underline-offset-2 lg:hover:no-underline lg:hover:bg-emerald-50 lg:dark:hover:bg-emerald-950/60"
                 @click="isCopSettingsOpen = true"
               >
                 <Settings2 class="w-4 h-4" aria-hidden="true" />
@@ -85,6 +87,7 @@
               </button>
             </div>
 
+            <div class="mt-2 lg:mt-0 lg:p-6 space-y-3 sm:space-y-4">
             <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
               <RateCard
                 v-for="(card, index) in rateCards"
@@ -97,15 +100,13 @@
                 @select="handleSelectRate(card.key)"
               />
             </div>
-          </section>
-
           <!-- Brecha cambiaria: stated once -->
           <div
-            class="pop-in comic-box px-3.5 py-2.5 bg-amber-200 text-slate-950 dark:bg-amber-300 dark:!border-amber-200 flex flex-wrap items-center gap-x-3 gap-y-1"
+            class="pop-in comic-box px-3.5 py-2.5 lg:px-5 lg:py-3.5 bg-amber-200 text-slate-950 dark:bg-amber-300 dark:!border-amber-200 flex flex-wrap items-center gap-x-3 gap-y-1"
             style="--i: 4"
           >
             <TrendingUp class="w-5 h-5 flex-shrink-0" aria-hidden="true" />
-            <span class="text-sm font-bold">Brecha entre USDT y dólar BCV</span>
+            <span class="text-sm font-bold">Brecha entre USDT y dólar BCV:</span>
             <span class="text-base font-black font-mono tabular-nums">
               {{ exchangeGapPercent >= 0 ? '+' : '' }}<AnimatedNumber :value="exchangeGapPercent" :decimals="1" /> %
             </span>
@@ -113,8 +114,8 @@
               Bs. <AnimatedNumber :value="exchangeGapAmount" /> por dólar
             </span>
           </div>
-
-          </div>
+            </div>
+          </section>
 
           <div class="space-y-3 sm:space-y-4 min-w-0">
           <!-- Tool switcher -->
@@ -174,7 +175,7 @@
     />
 
     <footer class="w-full border-t-2 border-slate-900 dark:border-slate-500 py-3 px-4 sm:px-6 bg-white dark:bg-slate-950 mt-auto">
-      <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 text-center md:text-left">
+      <div class="max-w-[90rem] lg:px-4 mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 text-center md:text-left">
         <p>
           Datos referenciales de fuentes públicas (BCV y Binance P2P). Sin intermediación financiera.
         </p>

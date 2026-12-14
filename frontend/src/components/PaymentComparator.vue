@@ -1,5 +1,5 @@
 <template>
-  <section class="comic-panel p-4 sm:p-6 h-full flex flex-col gap-4" :aria-labelledby="`${mode}-title`">
+  <section class="comic-panel p-4 sm:p-6 lg:p-7 h-full flex flex-col gap-4" :aria-labelledby="`${mode}-title`">
     <!-- Header -->
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">

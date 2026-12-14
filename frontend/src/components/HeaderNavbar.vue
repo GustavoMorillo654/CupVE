@@ -1,6 +1,6 @@
 <template>
   <header class="w-full sticky top-0 z-30 px-3 sm:px-4 py-2 sm:py-2.5 bg-white dark:bg-slate-950 border-b-2 border-slate-900 dark:border-slate-500">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+    <div class="max-w-[90rem] lg:px-4 mx-auto flex items-center justify-between gap-2 sm:gap-4">
       <!-- Logo and App Title -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <img src="/favicon.svg" alt="" width="40" height="40" class="w-10 h-10 flex-shrink-0" />
