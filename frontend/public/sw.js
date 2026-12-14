@@ -2,7 +2,17 @@ const CACHE = 'cupve-v1';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.add('/')));
+  // Precache the shell and the build assets it references, so the app boots offline after one visit.
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const response = await fetch('/');
+      const html = await response.clone().text();
+      await cache.put('/', response);
+      const assets = [...new Set(html.match(/\/assets\/[^"'\s)]+/g) || [])];
+      await cache.addAll(assets);
+    })()
+  );
 });
 
 self.addEventListener('activate', (event) => {

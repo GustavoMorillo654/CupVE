@@ -67,7 +67,10 @@ export function useRates() {
       } catch {
         // Storage full or unavailable: rates just won't be available offline.
       }
-      scheduleRefresh(data.cacheTtlSeconds || 300);
+      // The CDN may serve a response that is already partway through (or past) its TTL.
+      const ttl = data.cacheTtlSeconds || 300;
+      const age = force ? 0 : Math.max(0, (Date.now() - new Date(data.cachedAt).getTime()) / 1000 || 0);
+      scheduleRefresh(Math.round(Math.min(ttl, Math.max(RETRY_SECONDS, ttl - age))));
     } catch (err: unknown) {
       errorMessage.value = err instanceof Error ? err.message : 'No se pudieron obtener las tasas';
       console.error('Rates fetch error:', err);

@@ -214,9 +214,11 @@ const foreignAmount = computed<number>(() => parseFloat(foreignInput.value) || 0
 
 /** The typed amount converted with the other bolívar rates, for comparison. */
 const otherRates = computed(() => {
-  if (isCop.value) return [];
+  // Only dollar-denominated rates are comparable for the same amount.
+  const dollarKeys: RateKey[] = ['bcv_usd', 'binance_usdt'];
+  if (!dollarKeys.includes(activeRateKey.value)) return [];
   return rateOptions.value
-    .filter((opt) => opt.key !== 'cucuta_cop' && opt.key !== activeRateKey.value)
+    .filter((opt) => dollarKeys.includes(opt.key) && opt.key !== activeRateKey.value)
     .map((opt) => ({ key: opt.key, label: opt.label, total: foreignAmount.value * opt.rate }));
 });
 

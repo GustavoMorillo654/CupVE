@@ -115,6 +115,7 @@ class RateService:
         to the official Colombia TRM API, and calculate the border cross-rate with Bolívares.
         """
         cop_per_usd = 3200.0
+        is_reference = True
         headers = {
             "User-Agent": DEFAULT_USER_AGENT,
             "Content-Type": "application/json",
@@ -137,6 +138,7 @@ class RateService:
                 prices = [float(item["adv"]["price"]) for item in data if "adv" in item and "price" in item["adv"]]
                 if prices:
                     cop_per_usd = sum(prices[:3]) / len(prices[:3])
+                    is_reference = False
         except Exception as exc:
             logger.warning("Binance P2P COP fetch failed, trying TRM fallback: %s", exc)
             try:
@@ -146,6 +148,7 @@ class RateService:
                     trm_data = trm_res.json()
                     if trm_data and "valor" in trm_data[0]:
                         cop_per_usd = float(trm_data[0]["valor"])
+                        is_reference = False
             except Exception as trm_exc:
                 logger.error("Colombia TRM fallback failed: %s", trm_exc)
 
@@ -170,6 +173,7 @@ class RateService:
             sell=cop_per_usd,
             source="Mercado Cúcuta (Frontera)",
             last_updated=datetime.now(timezone.utc).isoformat(),
+            is_fallback=is_reference,
         )
 
     async def get_all_rates(self, force_refresh: bool = False) -> RatesResponse:

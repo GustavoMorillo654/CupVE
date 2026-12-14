@@ -29,7 +29,7 @@ export function parseLocaleNumber(raw: string): number | null {
   if (text.includes(',')) {
     if ((text.match(/,/g) || []).length > 1) return null;
     normalized = text.replace(/\./g, '').replace(',', '.');
-  } else if (/^\d{1,3}(\.\d{3})+$/.test(text)) {
+  } else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(text)) {
     normalized = text.replace(/\./g, '');
   } else {
     if ((text.match(/\./g) || []).length > 1) return null;
