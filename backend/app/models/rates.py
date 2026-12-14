@@ -16,6 +16,7 @@ class RateItem(BaseModel):
     sell: Optional[float] = Field(None, description="Sell price or reference USD rate (e.g., COP per USD)")
     source: str = Field(..., description="Data provider or authority name")
     last_updated: str = Field(..., alias="lastUpdated", description="ISO 8601 formatted update timestamp")
+    is_fallback: bool = Field(False, alias="isFallback", description="True when the provider failed and this is a previous or reference value")
 
 
 class RatesResponse(BaseModel):

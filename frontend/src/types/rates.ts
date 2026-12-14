@@ -10,6 +10,8 @@ export interface RateItem {
   sell?: number | null;
   source: string;
   lastUpdated: string;
+  /** True when the provider failed and this is a previous or reference value. */
+  isFallback?: boolean;
 }
 
 /**

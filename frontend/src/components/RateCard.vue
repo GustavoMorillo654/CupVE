@@ -1,126 +1,90 @@
 <template>
-  <div
+  <button
+    type="button"
     @click="$emit('select')"
-    class="comic-panel p-3.5 sm:p-5 cursor-pointer group transition-all duration-200 flex flex-col justify-between"
+    :aria-pressed="isActive"
+    :aria-label="ariaLabel"
+    class="comic-panel pop-in group w-full p-3 sm:p-4 text-left flex flex-col gap-2 sm:gap-3 sm:hover:-translate-x-0.5 sm:hover:-translate-y-0.5"
     :class="{
-      '!border-emerald-500 !shadow-[4px_4px_0px_0px_rgba(16,185,129,1)] sm:!shadow-[6px_6px_0px_0px_rgba(16,185,129,1)] dark:!border-emerald-400 dark:!shadow-[4px_4px_0px_0px_rgba(52,211,153,0.8)] sm:dark:!shadow-[6px_6px_0px_0px_rgba(52,211,153,0.8)] -translate-x-0.5 -translate-y-0.5': isActive,
+      '!border-emerald-600 !shadow-[4px_4px_0px_0px_rgba(5,150,105,1)] sm:!shadow-[6px_6px_0px_0px_rgba(5,150,105,1)] dark:!border-emerald-400 dark:!shadow-[4px_4px_0px_0px_rgba(52,211,153,0.8)] sm:dark:!shadow-[6px_6px_0px_0px_rgba(52,211,153,0.8)] -translate-x-0.5 -translate-y-0.5': isActive,
     }"
+    :style="{ '--i': index }"
   >
-    <!-- Top Row: Icon, Currency Info & Comic Tag -->
-    <div class="flex items-start justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-3">
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-        <!-- Currency Symbol Circle with Comic Outline -->
-        <div
-          class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center font-black text-xs sm:text-sm tracking-tight border-2 border-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] dark:border-slate-200 dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.4)] transition-transform group-hover:scale-105 flex-shrink-0"
-          :class="symbolClass"
-        >
-          {{ cardType === 'cucuta_cop' ? 'COP' : rateItem.symbol }}
-        </div>
-        <div class="min-w-0 flex-1">
-          <h3 class="font-black text-sm sm:text-base text-slate-900 dark:text-slate-100 truncate">
-            {{ rateItem.name }}
-          </h3>
-          <span class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 block truncate" :title="rateItem.source">
-            {{ rateItem.source }}
-          </span>
-        </div>
-      </div>
+    <span v-if="flash" :key="flashKey" class="flash-overlay" :class="flash === 'up' ? 'flash-up' : 'flash-down'" aria-hidden="true"></span>
 
-      <!-- Comic Tag: Active Indicator -->
+    <!-- Currency chip, name and active marker -->
+    <span class="flex items-center gap-2 sm:gap-3 min-w-0">
       <span
-        v-if="isActive"
-        class="comic-badge bg-emerald-400 text-slate-950 dark:bg-emerald-400 dark:text-slate-950 flex-shrink-0 whitespace-nowrap text-[10px] sm:text-xs"
+        class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center font-black text-xs sm:text-sm border-2 border-slate-900 flex-shrink-0 text-slate-950"
+        :class="symbolClass"
+        aria-hidden="true"
       >
-        ★ ACTIVA
+        {{ rateItem.symbol === 'COP' ? '$' : rateItem.symbol }}
       </span>
-    </div>
-
-    <!-- Main Exchange Rate Price -->
-    <div class="mb-3">
-      <div class="flex items-center justify-between gap-1.5 mb-1 flex-wrap">
-        <div class="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          {{ cardSubtitle }}
-        </div>
-        <!-- Brecha Cambiaria Badge for Binance USDT -->
-        <span
-          v-if="cardType === 'binance_usdt' && spreadPercentage !== undefined"
-          class="comic-badge bg-amber-400 text-slate-950 dark:bg-amber-400 dark:text-slate-950 text-[10px]"
-          title="Brecha cambiaria respecto a BCV Dólar"
-        >
-          <TrendingUp class="w-3 h-3" />
-          +{{ spreadPercentage.toFixed(1) }}% VS BCV
+      <span class="min-w-0 flex-1">
+        <span class="block font-black text-sm sm:text-base leading-tight text-slate-900 dark:text-white">
+          {{ rateItem.name }}
         </span>
-        <!-- Cross-rate tag for Cucuta COP -->
-        <span
-          v-else-if="cardType === 'cucuta_cop'"
-          class="comic-badge bg-yellow-300 text-slate-950 dark:bg-yellow-400 dark:text-slate-950 text-[9px] sm:text-[10px]"
-        >
-          Bs. {{ formatNumber(rateItem.rate, 4) }}/COP
+        <span class="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+          {{ subtitle }}
         </span>
-      </div>
-
-      <!-- Main Display Price -->
-      <div v-if="cardType === 'cucuta_cop'" class="flex flex-col gap-0.5">
-        <div class="flex items-baseline gap-1.5">
-          <span class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white font-mono">
-            {{ formatNumber(rateItem.buy || 3.23, 2) }}
-          </span>
-          <span class="text-xs sm:text-sm font-black text-rose-600 dark:text-rose-400">COP/Bs.</span>
-        </div>
-        <div class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
-          1 USD ≈ {{ formatNumber(Math.round((rateItem.sell || 3200) / 100) * 100, 0) }} COP
-        </div>
-      </div>
-
-      <div v-else-if="cardType === 'binance_usdt'" class="flex flex-col gap-0.5">
-        <div class="flex items-baseline gap-1.5">
-          <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">Bs.</span>
-          <span class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white font-mono">
-            {{ formattedRate }}
-          </span>
-        </div>
-        <div class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
-          Compra: {{ formatNumber(rateItem.buy || 0) }} | Venta: {{ formatNumber(rateItem.sell || 0) }}
-        </div>
-      </div>
-
-      <div v-else class="flex flex-col gap-0.5">
-        <div class="flex items-baseline gap-1.5">
-          <span class="text-sm font-black text-emerald-600 dark:text-emerald-400">Bs.</span>
-          <span class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white font-mono">
-            {{ formattedRate }}
-          </span>
-        </div>
-        <div class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
-          Tasa oficial Banco Central
-        </div>
-      </div>
-    </div>
-
-    <!-- Footer: Last update timestamp -->
-    <div class="flex items-center justify-between pt-2.5 border-t-2 border-slate-900/10 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400 font-bold mt-auto">
-      <div class="flex items-center gap-1.5 truncate">
-        <Clock class="w-3.5 h-3.5 flex-shrink-0" />
-        <span class="truncate">{{ formattedTime }}</span>
-      </div>
-      <span class="font-black text-emerald-600 dark:text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-0.5 flex-shrink-0">
-        ELEGIR
-        <ChevronRight class="w-3.5 h-3.5" />
       </span>
-    </div>
-  </div>
+      <Transition name="badge-pop">
+        <span
+          v-if="isActive"
+          class="comic-badge bg-emerald-400 text-slate-950 flex-shrink-0 !px-1.5 sm:!px-2 self-start"
+        >
+          <Check class="w-3.5 h-3.5" stroke-width="3.5" />
+          <span class="hidden sm:inline">En uso</span>
+        </span>
+      </Transition>
+    </span>
+
+    <!-- Price -->
+    <span class="block">
+      <span class="flex items-baseline gap-1.5">
+        <span class="text-xs sm:text-sm font-black text-slate-600 dark:text-slate-400">{{ pricePrefix }}</span>
+        <AnimatedNumber
+          :value="priceValue"
+          class="text-[1.375rem] sm:text-3xl leading-none font-black tracking-tight text-slate-900 dark:text-white font-mono tabular-nums"
+        />
+        <span v-if="cardType === 'cucuta_cop'" class="text-xs sm:text-sm font-black text-slate-600 dark:text-slate-400">por Bs.</span>
+        <component
+          :is="flash === 'up' ? ArrowUp : ArrowDown"
+          v-if="flash"
+          class="w-4 h-4 self-center"
+          :class="flash === 'up' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'"
+          aria-hidden="true"
+        />
+      </span>
+      <span class="block mt-1 text-xs font-semibold text-slate-600 dark:text-slate-400">
+        {{ detail }}
+      </span>
+    </span>
+
+    <!-- Freshness -->
+    <span class="flex items-center gap-1.5 pt-2 border-t border-slate-900/15 dark:border-white/15 text-xs font-semibold mt-auto"
+      :class="rateItem.isFallback ? 'text-amber-800 dark:text-amber-300' : 'text-slate-600 dark:text-slate-400'"
+    >
+      <component :is="rateItem.isFallback ? AlertTriangle : Clock" class="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
+      <span>{{ freshness }}</span>
+    </span>
+  </button>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Clock, ChevronRight, TrendingUp } from 'lucide-vue-next';
-import type { RateItem } from '../types/rates';
+import { computed, ref, watch } from 'vue';
+import { Clock, Check, ArrowUp, ArrowDown, AlertTriangle } from 'lucide-vue-next';
+import type { RateItem, RateKey } from '../types/rates';
+import AnimatedNumber from './AnimatedNumber.vue';
+import { formatNumber, timeAgo } from '../utils/format';
 
 interface Props {
   rateItem: RateItem;
   isActive: boolean;
-  cardType: 'bcv_usd' | 'bcv_eur' | 'binance_usdt' | 'cucuta_cop';
-  spreadPercentage?: number;
+  cardType: RateKey;
+  index: number;
+  now: number;
 }
 
 const props = defineProps<Props>();
@@ -128,63 +92,82 @@ defineEmits<{
   (e: 'select'): void;
 }>();
 
-/**
- * Format localized Venezuelan currency.
- */
-const formatNumber = (value: number, decimals: number = 2): string => {
-  return new Intl.NumberFormat('es-VE', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals === 4 ? 4 : 2,
-  }).format(value);
-};
+const isBcv = computed(() => props.cardType === 'bcv_usd' || props.cardType === 'bcv_eur');
 
-const formattedRate = computed(() => formatNumber(props.rateItem.rate, 2));
+// Cúcuta is quoted the way it is traded at the border: pesos per bolívar.
+const priceValue = computed<number>(() =>
+  props.cardType === 'cucuta_cop' ? props.rateItem.buy || 0 : props.rateItem.rate
+);
+const pricePrefix = computed<string>(() => (props.cardType === 'cucuta_cop' ? 'COP' : 'Bs.'));
 
-const cardSubtitle = computed(() => {
+const subtitle = computed<string>(() => {
   switch (props.cardType) {
-    case 'bcv_usd':
-    case 'bcv_eur':
-      return 'Tasa Oficial BCV';
     case 'binance_usdt':
-      return 'Promedio Binance P2P';
+      return 'Promedio P2P';
     case 'cucuta_cop':
-      return 'Frontera Cúcuta';
+      return 'Frontera';
     default:
-      return 'Cotización';
+      return 'Tasa oficial';
   }
 });
 
-/**
- * Format timestamp into friendly date string.
- */
-const formattedTime = computed(() => {
-  if (!props.rateItem.lastUpdated) return 'Reciente';
-  try {
-    const d = new Date(props.rateItem.lastUpdated);
-    return new Intl.DateTimeFormat('es-VE', {
-      dateStyle: 'short',
-      timeStyle: 'short',
-    }).format(d);
-  } catch {
-    return props.rateItem.lastUpdated;
+const detail = computed<string>(() => {
+  const item = props.rateItem;
+  switch (props.cardType) {
+    case 'binance_usdt':
+      return `Compra ${formatNumber(item.buy || 0)} · Venta ${formatNumber(item.sell || 0)}`;
+    case 'cucuta_cop':
+      return `1 USD ≈ ${formatNumber(Math.round((item.sell || 0) / 100) * 100, 0)} COP`;
+    default:
+      return `por 1 ${item.currency}`;
   }
 });
 
+const freshness = computed<string>(() => {
+  const item = props.rateItem;
+  if (item.isFallback) return 'Dato anterior, fuente sin respuesta';
+  if (!item.lastUpdated) return 'Reciente';
+  if (isBcv.value) {
+    const date = new Date(item.lastUpdated);
+    if (Number.isNaN(date.getTime())) return item.lastUpdated;
+    return `Vigente desde el ${new Intl.DateTimeFormat('es-VE', { day: 'numeric', month: 'short' }).format(date)}`;
+  }
+  const ago = timeAgo(item.lastUpdated, props.now);
+  return ago === 'ahora' ? 'Actualizado ahora' : `Actualizado ${ago}`;
+});
+
+const ariaLabel = computed<string>(
+  () =>
+    `${props.rateItem.name}: ${pricePrefix.value} ${formatNumber(priceValue.value)}${
+      props.cardType === 'cucuta_cop' ? ' por bolívar' : ''
+    }. ${freshness.value}. Usar en el conversor`
+);
+
+// Brief green/red flash when the rate moves.
+const flash = ref<'up' | 'down' | null>(null);
+const flashKey = ref<number>(0);
+let flashTimeout: number | undefined;
+watch(priceValue, (current, previous) => {
+  if (!previous || current === previous) return;
+  flash.value = current > previous ? 'up' : 'down';
+  flashKey.value += 1;
+  clearTimeout(flashTimeout);
+  flashTimeout = window.setTimeout(() => (flash.value = null), 4000);
+});
+
 /**
- * Distinct badge styling for USD, EUR, USDT, and COP with comic pop colors.
+ * One fixed colour per currency.
  */
 const symbolClass = computed(() => {
   switch (props.cardType) {
     case 'bcv_usd':
-      return 'bg-emerald-300 text-slate-950 dark:bg-emerald-400 dark:text-slate-950';
+      return 'bg-emerald-300';
     case 'bcv_eur':
-      return 'bg-cyan-300 text-slate-950 dark:bg-cyan-400 dark:text-slate-950';
+      return 'bg-sky-300';
     case 'binance_usdt':
-      return 'bg-amber-300 text-slate-950 dark:bg-amber-400 dark:text-slate-950';
-    case 'cucuta_cop':
-      return 'bg-rose-300 text-slate-950 dark:bg-rose-400 dark:text-slate-950';
+      return 'bg-teal-300';
     default:
-      return 'bg-slate-200 text-slate-900';
+      return 'bg-violet-300';
   }
 });
 </script>

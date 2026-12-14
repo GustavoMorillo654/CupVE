@@ -1,138 +1,112 @@
 <template>
-  <div class="comic-panel p-4 sm:p-6 h-full flex flex-col justify-between">
-    <div>
-      <!-- Comic Panel Header -->
-      <div class="flex items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4 pb-2.5 sm:pb-3 border-b-2 border-slate-900/10 dark:border-white/10">
-        <div class="flex items-center gap-2">
-          <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-cyan-400 text-slate-950 border-2 border-slate-900 flex items-center justify-center font-black text-sm shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] flex-shrink-0">
-            🛍️
-          </div>
-          <div>
-            <h2 class="text-base sm:text-xl font-black text-slate-900 dark:text-white uppercase tracking-tight">
-              ¿Cómo Conviene Pagar?
-            </h2>
-            <p class="text-[10px] sm:text-[11px] font-bold text-slate-500 dark:text-slate-400">
-              Compara precio en tienda (BCV) vs USDT
-            </p>
-          </div>
-        </div>
-
-        <!-- Copy Comic Button -->
-        <button
-          @click="copyComparison"
-          class="comic-button px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs flex items-center gap-1 transition-all flex-shrink-0"
-          :class="
-            hasCopied
-              ? 'bg-cyan-400 text-slate-950'
-              : 'bg-cyan-300 text-slate-950 dark:bg-cyan-400 hover:bg-cyan-200'
-          "
-        >
-          <Check v-if="hasCopied" class="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-          <Copy v-else class="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-          <span>{{ hasCopied ? '¡COPIADO!' : 'COPIAR' }}</span>
-        </button>
+  <section class="comic-panel p-4 sm:p-6 h-full flex flex-col gap-4" aria-labelledby="comparator-title">
+    <!-- Header -->
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <h2 id="comparator-title" class="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
+          ¿Cómo conviene pagar?
+        </h2>
+        <p class="text-sm font-semibold text-slate-600 dark:text-slate-400">
+          Precio en dólares a tasa BCV: efectivo o bolívares desde USDT
+        </p>
       </div>
+      <CopyButton :copied="hasCopied" @click="copyComparison" label="Copiar comparación" />
+    </div>
 
-      <!-- Store Price Input -->
-      <div class="mb-3 sm:mb-4">
-        <label class="block text-[10px] sm:text-[11px] uppercase tracking-wider text-slate-700 dark:text-slate-300 font-black mb-1.5">
-          Precio en tienda (Dólares BCV):
-        </label>
-        <div class="relative">
-          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400 font-black">
-            $
-          </div>
-          <input
-            type="number"
-            inputmode="decimal"
-            step="any"
-            min="1"
-            v-model="storePriceInput"
-            placeholder="Ej: 100"
-            class="comic-input w-full pl-7 pr-14 sm:pr-16 py-2 sm:py-2.5 text-base sm:text-lg font-bold"
-          />
-          <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-xs font-black text-slate-400">
-            USD BCV
-          </div>
-        </div>
-
-        <!-- Quick Presets -->
-        <div class="flex flex-wrap items-center gap-1 sm:gap-1.5 mt-2">
-          <span class="text-[10px] font-black text-slate-500 dark:text-slate-400">Rápidos:</span>
-          <button
-            v-for="amt in [20, 50, 100, 150, 200]"
-            :key="amt"
-            @click="storePriceInput = amt.toString()"
-            type="button"
-            class="comic-button px-2 py-0.5 text-xs font-bold"
-            :class="
-              storePriceInput === amt.toString()
-                ? 'bg-cyan-400 text-slate-950 font-black'
-                : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200'
-            "
-          >
-            ${{ amt }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Comic Battle Grid: Efectivo VS Bolívares con USDT -->
-      <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-3 sm:mb-4">
-        <!-- Option A: Dólares Efectivo -->
-        <div class="p-2.5 sm:p-3 rounded-xl border-2 border-slate-900 bg-white dark:bg-slate-950 flex flex-col justify-between shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] dark:border-slate-300/80">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[9px] sm:text-[10px] font-black uppercase text-slate-500">
-              En Efectivo
-            </span>
-            <span class="text-[8px] sm:text-[9px] font-bold px-1.5 rounded bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-              Físico
-            </span>
-          </div>
-          <div class="text-lg sm:text-xl font-black font-mono text-slate-900 dark:text-white truncate">
-            ${{ formatNumber(numericPrice, 0) }}
-          </div>
-          <span class="text-[9px] sm:text-[10px] text-slate-500 dark:text-slate-400 font-bold mt-1">
-            Billete directo
-          </span>
-        </div>
-
-        <!-- Option B: Bolívares con USDT -->
-        <div class="p-2.5 sm:p-3 rounded-xl border-2 border-slate-900 bg-emerald-100 dark:bg-emerald-950/60 dark:border-emerald-400 flex flex-col justify-between shadow-[2px_2px_0px_0px_rgba(16,185,129,1)] sm:shadow-[3px_3px_0px_0px_rgba(16,185,129,1)]">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-[9px] sm:text-[10px] font-black uppercase text-emerald-800 dark:text-emerald-400">
-              Vía USDT (VES)
-            </span>
-            <span class="comic-badge !px-1 !py-0 !text-[8px] bg-emerald-400 text-slate-950">
-              MEJOR
-            </span>
-          </div>
-          <div class="text-lg sm:text-xl font-black font-mono text-emerald-700 dark:text-emerald-300 truncate">
-            {{ formatNumber(realUsdtNeeded, 2) }} ₮
-          </div>
-          <span class="text-[9px] sm:text-[10px] text-emerald-800 dark:text-emerald-400 font-bold mt-1 truncate">
-            = Bs. {{ formatNumber(totalVesToPay, 0) }}
-          </span>
-        </div>
+    <!-- Store Price Input -->
+    <div class="flex flex-col gap-1.5">
+      <label for="store-price" class="text-sm font-bold text-slate-700 dark:text-slate-300">
+        Precio en la tienda
+      </label>
+      <div class="relative">
+        <AmountInput
+          id="store-price"
+          v-model="storePriceInput"
+          placeholder="100"
+          class="comic-input w-full min-h-[3.25rem] pl-3.5 pr-16 text-xl text-slate-900"
+        />
+        <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-sm font-black text-slate-600 dark:text-slate-400">
+          USD
+        </span>
       </div>
     </div>
 
-    <!-- Comic Speech Bubble Verdict -->
-    <div class="p-2.5 sm:p-3.5 rounded-xl border-2 border-slate-900 bg-amber-300 dark:bg-amber-400 text-slate-950 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] sm:shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] space-y-0.5 sm:space-y-1">
-      <div class="flex items-center gap-1.5 font-black text-[11px] sm:text-xs uppercase tracking-tight">
-        <Sparkles class="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-        <span>¡Veredicto: Paga en Bolívares!</span>
+    <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Precios rápidos">
+      <button
+        v-for="amt in [20, 50, 100, 150, 200]"
+        :key="amt"
+        @click="storePriceInput = amt.toString()"
+        type="button"
+        :aria-pressed="storePriceInput === amt.toString()"
+        class="comic-button min-h-11 min-w-[3.25rem] px-3 text-sm font-bold flex-1 sm:flex-none"
+        :class="
+          storePriceInput === amt.toString()
+            ? 'bg-emerald-400 text-slate-950'
+            : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'
+        "
+      >
+        ${{ amt }}
+      </button>
+    </div>
+
+    <!-- Efectivo vs bolívares comprados con USDT -->
+    <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
+      <div
+        class="comic-box p-3 flex flex-col gap-1"
+        :class="cashIsBetter ? betterClass : 'bg-slate-50 dark:bg-slate-950/60'"
+      >
+        <div class="flex items-center justify-between gap-2 min-h-6">
+          <span class="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">En efectivo</span>
+          <span v-if="cashIsBetter" class="comic-badge bg-emerald-400 text-slate-950 !px-1.5">Mejor</span>
+        </div>
+        <div class="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
+          $<AnimatedNumber :value="numericPrice" :decimals="0" :maxDecimals="2" />
+        </div>
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">Entregas los billetes</span>
       </div>
-      <p class="text-[11px] sm:text-xs font-bold leading-snug">
-        Ahorras <span class="underline font-black">${{ formatNumber(savingsAmount, 2) }} USDT</span> (un <span class="font-black">{{ formatNumber(savingsPercentage, 1) }}% de descuento</span> real comparado con pagar en efectivo).
+
+      <div
+        class="comic-box p-3 flex flex-col gap-1"
+        :class="cashIsBetter ? 'bg-slate-50 dark:bg-slate-950/60' : betterClass"
+      >
+        <div class="flex items-center justify-between gap-2 min-h-6">
+          <span class="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">Con USDT</span>
+          <span v-if="!cashIsBetter" class="comic-badge bg-emerald-400 text-slate-950 !px-1.5">Mejor</span>
+        </div>
+        <div class="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
+          <AnimatedNumber :value="realUsdtNeeded" /> ₮
+        </div>
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">
+          Pagas Bs. <AnimatedNumber :value="totalVesToPay" />
+        </span>
+      </div>
+    </div>
+
+    <!-- Verdict -->
+    <div class="comic-box p-3 sm:p-3.5 mt-auto bg-emerald-100 text-slate-950 dark:bg-emerald-950/70 dark:text-emerald-50 dark:!border-emerald-500" aria-live="polite">
+      <div class="flex items-center gap-1.5 font-black text-sm">
+        <Sparkles class="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+        <span>{{ verdictTitle }}</span>
+      </div>
+      <p v-if="!cashIsBetter" class="text-sm font-semibold leading-snug mt-0.5">
+        Ahorras <span class="font-black">{{ formatNumber(savingsAmount) }} USDT</span>,
+        un {{ formatNumber(savingsPercentage, 1) }} % menos que en efectivo.
+      </p>
+      <p v-else-if="numericPrice > 0" class="text-sm font-semibold leading-snug mt-0.5">
+        Con las tasas actuales no hay ahorro al cambiar USDT a bolívares.
       </p>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
-import { Sparkles, Check, Copy } from 'lucide-vue-next';
+import { Sparkles } from 'lucide-vue-next';
 import type { RatesResponse } from '../types/rates';
+import { formatNumber, copyText } from '../utils/format';
+import AmountInput from './AmountInput.vue';
+import AnimatedNumber from './AnimatedNumber.vue';
+import CopyButton from './CopyButton.vue';
 
 interface Props {
   rates: RatesResponse | null;
@@ -187,15 +161,15 @@ const savingsPercentage = computed<number>(() => {
   return (savingsAmount.value / numericPrice.value) * 100;
 });
 
-/**
- * Format localized Venezuelan number.
- */
-const formatNumber = (value: number, decimals: number = 2): string => {
-  return new Intl.NumberFormat('es-VE', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(value);
-};
+const cashIsBetter = computed<boolean>(() => savingsAmount.value <= 0);
+
+const verdictTitle = computed<string>(() => {
+  if (numericPrice.value <= 0) return 'Escribe un precio para comparar';
+  return cashIsBetter.value ? 'Da igual o conviene el efectivo' : 'Conviene pagar en bolívares';
+});
+
+const betterClass =
+  'bg-emerald-100 !border-emerald-700 dark:bg-emerald-950/70 dark:!border-emerald-400';
 
 /**
  * Copy comparison breakdown to clipboard.
@@ -206,21 +180,10 @@ const copyComparison = async (): Promise<void> => {
 • Precio en tienda: $${formatNumber(numericPrice.value, 0)} (Tasa BCV: Bs. ${formatNumber(bcvRate.value, 2)})
 • Total en Bolívares: Bs. ${formatNumber(totalVesToPay.value, 2)}
 • En USDT Binance: ${formatNumber(realUsdtNeeded.value, 2)} USDT (Tasa: Bs. ${formatNumber(usdtRate.value, 2)})
-💥 Veredicto: ¡Paga en Bolívares! Ahorras $${formatNumber(savingsAmount.value, 2)} USD (${formatNumber(savingsPercentage.value, 1)}% menos que pagar en efectivo).`;
+${cashIsBetter.value ? '💥 Veredicto: no hay ahorro al pagar en bolívares.' : `💥 Veredicto: ¡Paga en Bolívares! Ahorras ${formatNumber(savingsAmount.value, 2)} USDT (${formatNumber(savingsPercentage.value, 1)} % menos que pagar en efectivo).`}`;
 
   try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const textArea = document.createElement('textarea');
-      textArea.value = text;
-      textArea.style.position = 'fixed';
-      textArea.style.opacity = '0';
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-    }
+    await copyText(text);
     hasCopied.value = true;
     setTimeout(() => {
       hasCopied.value = false;

@@ -1,5 +1,6 @@
 import { ref, computed, watch, type Ref } from 'vue';
 import type { RatesResponse, RateKey, RateOption, ConversionDirection } from '../types/rates';
+import { formatNumber, copyText } from '../utils/format';
 
 /**
  * Composable providing reactive state and operations for real-time bidirectional currency conversion,
@@ -242,45 +243,25 @@ export function useConverter(ratesRef: Ref<RatesResponse | null>) {
    * Copies formatted conversion result to clipboard with visual feedback.
    */
   const copyResultToClipboard = async (): Promise<void> => {
-    if (!activeRateOption.value) return;
+    const option = activeRateOption.value;
+    if (!option) return;
 
-    const foreignVal = foreignInput.value || '0';
-    const vesVal = vesInput.value || '0';
-    const curr = activeRateOption.value.currencyCode;
-    const rateName = activeRateOption.value.label;
+    const isCop = activeRateKey.value === 'cucuta_cop';
+    const foreignVal = formatNumber(parseFloat(foreignInput.value) || 0, 0, isCop ? 0 : 2);
+    const targetVal = formatNumber(parseFloat(vesInput.value) || 0, 2);
 
     let textToCopy = '';
-    if (activeRateKey.value === 'cucuta_cop') {
-      const data = ratesRef.value;
-      if (copTargetCurrency.value === 'USD') {
-        const copUsd = data?.cucutaCop.sell?.toLocaleString('es-VE', { maximumFractionDigits: 2 }) || '3.205';
-        textToCopy = `${foreignVal} COP = $${vesVal} USD (Tasa ${rateName}: 1 USD = ${copUsd} COP)`;
-      } else {
-        const copVes = data?.cucutaCop.rate?.toLocaleString('es-VE', { minimumFractionDigits: 4 }) || '0,3097';
-        const vesCop = data?.cucutaCop.buy?.toLocaleString('es-VE', { minimumFractionDigits: 2 }) || '3,23';
-        textToCopy = `${foreignVal} COP = Bs. ${vesVal} VES (Tasa ${rateName}: 1 COP = Bs. ${copVes} / 1 Bs. = ${vesCop} COP)`;
-      }
+    if (isCop && copTargetCurrency.value === 'USD') {
+      const copUsd = formatNumber(Math.round((option.sell || 3200) / 100) * 100, 0);
+      textToCopy = `${foreignVal} COP = $${targetVal} USD (${option.label}: 1 USD = ${copUsd} COP)`;
+    } else if (isCop) {
+      textToCopy = `${foreignVal} COP = Bs. ${targetVal} (${option.label}: 1 Bs. = ${formatNumber(option.buy || 0)} COP)`;
     } else {
-      const rateVal = activeRateOption.value.rate.toLocaleString('es-VE', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 4,
-      });
-      textToCopy = `${foreignVal} ${curr} = ${vesVal} VES (Tasa ${rateName}: ${rateVal})`;
+      textToCopy = `${foreignVal} ${option.currencyCode} = Bs. ${targetVal} (${option.label}: Bs. ${formatNumber(option.rate)})`;
     }
 
     try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(textToCopy);
-      } else {
-        const textArea = document.createElement('textarea');
-        textArea.value = textToCopy;
-        textArea.style.position = 'fixed';
-        textArea.style.opacity = '0';
-        document.body.appendChild(textArea);
-        textArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textArea);
-      }
+      await copyText(textToCopy);
       hasCopied.value = true;
       setTimeout(() => {
         hasCopied.value = false;

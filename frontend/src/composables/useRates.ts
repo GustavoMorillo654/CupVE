@@ -1,51 +1,80 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import type { RatesResponse } from '../types/rates';
 
-const rates = ref<RatesResponse | null>(null);
-const isLoading = ref<boolean>(true);
+const STORAGE_KEY = 'cupve:rates:v1';
+const RETRY_SECONDS = 30;
+
+const loadStoredRates = (): RatesResponse | null => {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const parsed = stored ? (JSON.parse(stored) as RatesResponse) : null;
+    return parsed?.bcvUsd && parsed.bcvEur && parsed.binanceUsdt && parsed.cucutaCop ? parsed : null;
+  } catch {
+    return null;
+  }
+};
+
+const rates = ref<RatesResponse | null>(loadStoredRates());
+const isLoading = ref<boolean>(!rates.value);
 const isRefreshing = ref<boolean>(false);
 const errorMessage = ref<string | null>(null);
-const secondsUntilRefresh = ref<number>(300);
+const secondsUntilRefresh = ref<number>(0);
+// Minute-resolution clock for "hace X min" labels.
+const nowMinute = ref<number>(Date.now());
 
 let countdownInterval: number | undefined;
+let refreshAt = 0;
+let requestInFlight = false;
 
 /**
- * Composable for managing exchange rates fetching, automatic background countdown,
- * and manual refresh triggers.
+ * Composable for managing exchange rates: last response kept in localStorage and shown
+ * instantly, background refresh, and a countdown that pauses while the tab is hidden.
  */
 export function useRates() {
+  const scheduleRefresh = (seconds: number): void => {
+    refreshAt = Date.now() + seconds * 1000;
+    secondsUntilRefresh.value = seconds;
+  };
+
   /**
    * Fetch rates from FastAPI backend.
    * @param force - If true, requests the backend to bypass its cache and fetch fresh rates.
    */
   const fetchRates = async (force: boolean = false): Promise<void> => {
+    if (requestInFlight) return;
+    requestInFlight = true;
     try {
       if (force) {
         isRefreshing.value = true;
       } else if (!rates.value) {
         isLoading.value = true;
       }
-      errorMessage.value = null;
 
       const endpoint = force ? '/api/rates/refresh' : '/api/rates';
       const method = force ? 'POST' : 'GET';
 
       const response = await fetch(endpoint, { method });
       if (!response.ok) {
-        throw new Error(`Server responded with status ${response.status}`);
+        throw new Error(`El servidor respondió con estado ${response.status}`);
       }
 
       const data: RatesResponse = await response.json();
       rates.value = data;
-      // Reset countdown based on server TTL
-      secondsUntilRefresh.value = data.cacheTtlSeconds || 300;
+      errorMessage.value = null;
+      nowMinute.value = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch {
+        // Storage full or unavailable: rates just won't be available offline.
+      }
+      scheduleRefresh(data.cacheTtlSeconds || 300);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Error fetching exchange rates';
-      errorMessage.value = msg;
+      errorMessage.value = err instanceof Error ? err.message : 'No se pudieron obtener las tasas';
       console.error('Rates fetch error:', err);
-      // Wait 30 seconds before auto-retrying to avoid hammering server/network
-      secondsUntilRefresh.value = 30;
+      // Wait before auto-retrying to avoid hammering server/network
+      scheduleRefresh(RETRY_SECONDS);
     } finally {
+      requestInFlight = false;
       isLoading.value = false;
       isRefreshing.value = false;
     }
@@ -59,59 +88,44 @@ export function useRates() {
     await fetchRates(true);
   };
 
-  /**
-   * Starts the 1-second interval countdown timer to track cache freshness.
-   */
-  const startCountdown = (): void => {
+  const tick = (): void => {
+    const now = Date.now();
+    if (now - nowMinute.value >= 60000) nowMinute.value = now;
+    secondsUntilRefresh.value = Math.max(0, Math.ceil((refreshAt - now) / 1000));
+    if (secondsUntilRefresh.value === 0) {
+      fetchRates(false);
+    }
+  };
+
+  const stopCountdown = (): void => {
     if (countdownInterval) clearInterval(countdownInterval);
-    countdownInterval = window.setInterval(() => {
-      if (secondsUntilRefresh.value > 0) {
-        secondsUntilRefresh.value -= 1;
-      } else {
-        // Auto-refresh when countdown reaches 0
-        fetchRates(false);
-      }
-    }, 1000);
+    countdownInterval = undefined;
   };
 
-  /**
-   * Format numbers into Venezuelan or international localized currency format (e.g., "1.234,56").
-   */
-  const formatCurrency = (value: number, decimals: number = 2): string => {
-    if (value === undefined || value === null || isNaN(value)) return '0,00';
-    return new Intl.NumberFormat('es-VE', {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    }).format(value);
+  const startCountdown = (): void => {
+    stopCountdown();
+    countdownInterval = window.setInterval(tick, 1000);
   };
 
-  /**
-   * Format ISO date string into readable Venezuelan local time string.
-   */
-  const formatTimestamp = (isoDate: string): string => {
-    if (!isoDate) return '';
-    try {
-      const date = new Date(isoDate);
-      return new Intl.DateTimeFormat('es-VE', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(date);
-    } catch {
-      return isoDate;
+  // No timers while the tab is hidden; catch up as soon as it is visible again.
+  const handleVisibilityChange = (): void => {
+    if (document.hidden) {
+      stopCountdown();
+    } else {
+      tick();
+      startCountdown();
     }
   };
 
   onMounted(() => {
-    if (!rates.value) {
-      fetchRates();
-    }
-    startCountdown();
+    fetchRates();
+    if (!document.hidden) startCountdown();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
   });
 
   onUnmounted(() => {
-    if (countdownInterval) {
-      clearInterval(countdownInterval);
-    }
+    stopCountdown();
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
   });
 
   return {
@@ -120,9 +134,8 @@ export function useRates() {
     isRefreshing,
     errorMessage,
     secondsUntilRefresh,
+    nowMinute,
     fetchRates,
     refreshManually,
-    formatCurrency,
-    formatTimestamp,
   };
 }
