@@ -53,6 +53,6 @@ const handleFocus = (event: FocusEvent): void => {
 const handleInput = (event: Event): void => {
   typedText.value = (event.target as HTMLInputElement).value;
   const parsed = parseLocaleNumber(typedText.value);
-  emit('update:modelValue', parsed === null ? '' : String(parsed));
+  emit('update:modelValue', parsed === null ? '' : String(Number(parsed.toFixed(props.decimals))));
 };
 </script>

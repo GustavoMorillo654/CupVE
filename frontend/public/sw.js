@@ -1,4 +1,6 @@
 const CACHE = 'cupve-v1';
+// Module scripts are requested with an Origin header; don't let `Vary: Origin` hide cached copies.
+const MATCH = { ignoreVary: true };
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -44,7 +46,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => putInCache('/', response))
-        .catch(() => caches.match('/'))
+        .catch(() => caches.match('/', MATCH))
     );
     return;
   }
@@ -52,14 +54,14 @@ self.addEventListener('fetch', (event) => {
   // Hashed build assets never change: cache first.
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((r) => putInCache(request, r)))
+      caches.match(request, MATCH).then((cached) => cached || fetch(request).then((r) => putInCache(request, r)))
     );
     return;
   }
 
   // Icons, manifest, etc.: serve cached copy and refresh it in the background.
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, MATCH).then((cached) => {
       const network = fetch(request).then((r) => putInCache(request, r));
       if (!cached) return network;
       network.catch(() => undefined);

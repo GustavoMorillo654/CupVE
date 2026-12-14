@@ -10,7 +10,13 @@
           Precio en dólares a tasa BCV: efectivo o bolívares desde USDT
         </p>
       </div>
-      <CopyButton :copied="hasCopied" @click="copyComparison" label="Copiar comparación" />
+      <CopyButton
+        :copied="hasCopied"
+        :disabled="numericPrice <= 0"
+        class="disabled:opacity-50 disabled:cursor-not-allowed"
+        @click="copyComparison"
+        label="Copiar comparación"
+      />
     </div>
 
     <!-- Store Price Input -->
@@ -53,11 +59,11 @@
     <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
       <div
         class="comic-box p-3 flex flex-col gap-1"
-        :class="cashIsBetter ? betterClass : 'bg-slate-50 dark:bg-slate-950/60'"
+        :class="cashIsBetter && numericPrice > 0 ? betterClass : 'bg-slate-50 dark:bg-slate-950/60'"
       >
         <div class="flex items-center justify-between gap-2 min-h-6">
           <span class="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">En efectivo</span>
-          <span v-if="cashIsBetter" class="comic-badge bg-emerald-400 text-slate-950 !px-1.5">Mejor</span>
+          <span v-if="cashIsBetter && numericPrice > 0" class="comic-badge bg-emerald-400 text-slate-950 !px-1.5">Mejor</span>
         </div>
         <div class="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
           $<AnimatedNumber :value="numericPrice" :decimals="0" :maxDecimals="2" />
@@ -175,9 +181,10 @@ const betterClass =
  * Copy comparison breakdown to clipboard.
  */
 const copyComparison = async (): Promise<void> => {
-  const text = 
+  if (numericPrice.value <= 0) return;
+  const text =
 `🛍️ CupVE - ¿Cómo Conviene Pagar?:
-• Precio en tienda: $${formatNumber(numericPrice.value, 0)} (Tasa BCV: Bs. ${formatNumber(bcvRate.value, 2)})
+• Precio en tienda: $${formatNumber(numericPrice.value, 0, 2)} (Tasa BCV: Bs. ${formatNumber(bcvRate.value, 2)})
 • Total en Bolívares: Bs. ${formatNumber(totalVesToPay.value, 2)}
 • En USDT Binance: ${formatNumber(realUsdtNeeded.value, 2)} USDT (Tasa: Bs. ${formatNumber(usdtRate.value, 2)})
 ${cashIsBetter.value ? '💥 Veredicto: no hay ahorro al pagar en bolívares.' : `💥 Veredicto: ¡Paga en Bolívares! Ahorras ${formatNumber(savingsAmount.value, 2)} USDT (${formatNumber(savingsPercentage.value, 1)} % menos que pagar en efectivo).`}`;
