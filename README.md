@@ -120,3 +120,31 @@ Abre en tu navegador:
 | `POST` | `/api/rates/refresh` | Invalida la caché y obtiene los datos más recientes en vivo. |
 | `POST` | `/api/convert` | Realiza conversiones entre divisas extranjeras y Bolívares. |
 | `GET` | `/api/health` | Comprobación de estado del servicio. |
+| `POST` | `/api/telegram/webhook` | Webhook del bot de Telegram (responde comandos en tu chat). |
+| `GET` | `/api/telegram/daily` | Envía la tasa BCV del día a tu chat (lo llama Vercel Cron). |
+
+---
+
+## 🤖 Bot de Telegram (tasa BCV diaria)
+
+El bot responde solo en tu chat personal a `/bcv`, `/euro`, `/usdt`, `/tasas` y `/convertir 20`, y envía la tasa BCV cada día a las 9:00 a. m. (hora de Venezuela) mediante Vercel Cron.
+
+1. Crea el bot con [@BotFather](https://t.me/BotFather) y copia el token.
+2. Define estas variables de entorno en Vercel y vuelve a desplegar:
+
+| Variable | Descripción |
+| :--- | :--- |
+| `TELEGRAM_BOT_TOKEN` | Token entregado por BotFather. |
+| `TELEGRAM_WEBHOOK_SECRET` | Cadena aleatoria (letras, números, `_` y `-`) que valida las llamadas de Telegram. |
+| `CRON_SECRET` | Cadena aleatoria; Vercel Cron la envía como `Authorization: Bearer`. |
+| `TELEGRAM_CHAT_ID` | ID de tu chat (ver paso 4). |
+
+3. Registra el webhook:
+
+```bash
+curl "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+  -d "url=https://<tu-dominio>/api/telegram/webhook" \
+  -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
+```
+
+4. Escribe `/start` al bot: mientras `TELEGRAM_CHAT_ID` no esté definido, responde con tu chat ID. Guárdalo en Vercel y vuelve a desplegar.
