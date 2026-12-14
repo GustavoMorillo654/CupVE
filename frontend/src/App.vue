@@ -66,14 +66,14 @@
         <div
           v-else
           key="dashboard"
-          class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6 items-start"
+          class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6 items-start lg:items-stretch"
         >
           <!-- Rates: a plain stack on small screens, one panel on desktop -->
           <section
             aria-labelledby="rates-title"
-            class="min-w-0 lg:rounded-2xl lg:border-2 lg:border-slate-900 lg:bg-white lg:dark:border-slate-600 lg:dark:bg-slate-900"
+            class="min-w-0 lg:flex lg:flex-col lg:rounded-2xl lg:border-2 lg:border-slate-900 lg:bg-white lg:shadow-[5px_5px_0px_0px_rgba(15,23,42,1)] lg:dark:border-slate-500 lg:dark:bg-slate-900 lg:dark:shadow-[5px_5px_0px_0px_rgba(52,211,153,0.35)]"
           >
-            <div class="flex items-center justify-between gap-3 lg:px-6 lg:py-3 lg:border-b-2 lg:border-slate-900 lg:dark:border-slate-600">
+            <div class="flex items-center justify-between gap-3 lg:px-6 lg:py-3 lg:border-b-2 lg:border-slate-900 lg:dark:border-slate-500">
               <h2 id="rates-title" class="text-sm sm:text-base lg:text-xl font-black text-slate-900 dark:text-white">
                 Tasas de cambio
               </h2>
@@ -87,8 +87,8 @@
               </button>
             </div>
 
-            <div class="mt-2 lg:mt-0 lg:p-6 space-y-3 sm:space-y-4">
-            <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
+            <div class="mt-2 lg:mt-0 lg:p-6 space-y-3 sm:space-y-4 lg:flex-1 lg:flex lg:flex-col">
+            <div class="grid grid-cols-2 gap-2.5 sm:gap-4 lg:flex-1">
               <RateCard
                 v-for="(card, index) in rateCards"
                 :key="card.key"
@@ -117,7 +117,7 @@
             </div>
           </section>
 
-          <div class="space-y-3 sm:space-y-4 min-w-0">
+          <div class="space-y-3 sm:space-y-4 min-w-0 lg:flex lg:flex-col">
           <!-- Tool switcher -->
           <div class="segmented" role="tablist" aria-label="Herramientas">
             <button
@@ -142,7 +142,7 @@
             id="converter-section"
             role="tabpanel"
             aria-labelledby="tab-converter"
-            class="panel-in"
+            class="panel-in lg:flex-1"
           >
             <CurrencyConverter
               ref="converterRef"
@@ -159,7 +159,7 @@
             :id="`${mode}-section`"
             role="tabpanel"
             :aria-labelledby="`tab-${mode}`"
-            class="panel-in"
+            class="panel-in lg:flex-1"
           >
             <PaymentComparator :rates="effectiveRates" :mode="mode" />
           </div>
