@@ -1,143 +1,178 @@
-# CupVE - Monitor de Tasas de Cambio & Conversor de Divisas
+# CupVE — Monitor de Tasas de Cambio, Conversor y Comparador (Venezuela)
 
-CupVE es una aplicación web moderna inspirada en **alcambio.app** orientada a Venezuela. Permite consultar en tiempo real las tasas oficiales del **Banco Central de Venezuela (BCV)** para el Dólar y el Euro, así como las cotizaciones del mercado **Binance P2P** para **USDT** (precios de Compra, Venta y Promedio de referencia). Incluye un conversor interactivo bidireccional instantáneo con diseño **Dark Glassmorphism** y soporte para modo claro.
+**CupVE** es una aplicación web (PWA) orientada a Venezuela para consultar en tiempo real las tasas del **Banco Central de Venezuela (BCV)**, el mercado **Binance P2P (USDT)** y la referencia fronteriza del **Peso Colombiano (Cúcuta / Táchira)**, con conversor bidireccional y calculadoras prácticas para compras en tienda y supermercado.
 
----
-
-## 🚀 Características Principales
-
-1. **Tasas Oficiales del BCV**:
-   - Dólar oficial (USD/VES) con fecha y hora de publicación.
-   - Euro oficial (EUR/VES).
-2. **Mercado Cripto Binance P2P**:
-   - Tasa de referencia (promedio de mercado).
-   - Desglose de precios de mejores órdenes de **Compra** y **Venta**.
-3. **Conversor Bidireccional en Tiempo Real**:
-   - Ingreso de cualquier monto en divisa extranjera (ej. $20) y cálculo instantáneo en Bolívares (VES).
-   - Ingreso de montos en Bolívares y cálculo inverso automático.
-   - Botón de intercambio de monedas (*swap*).
-   - Selector dinámico de tasa activa (BCV Dólar, BCV Euro, USDT Promedio, USDT Compra, USDT Venta).
-   - Botones de selección de montos rápidos ($1, $5, $10, $20, $50, $100).
-   - Botón para copiar el resultado al portapapeles con formato listo para compartir.
-4. **Diseño Glassmorphism**:
-   - Interfaz con efecto de vidrio esmerilado (*backdrop-filter blur*), sombras luminiscentes y gradientes sutiles.
-   - Modo oscuro predeterminado con alternador a Modo Claro persistente en el navegador.
-5. **Alto Rendimiento & Resiliencia**:
-   - Backend en **FastAPI** con servicio de caché en memoria (TTL de 5 minutos) para respuestas < 50ms y protección contra bloqueos por rate-limit.
-   - Frontend en **Vue 3 + Vite + TypeScript** con cálculos reactivos a 0ms de latencia en el cliente.
+> Documentación técnica detallada de arquitectura, fórmulas y flujo de datos: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
-## 🛠️ Stack Tecnológico
+## Características Principales
 
-- **Backend**: Python 3.14+, FastAPI, Uvicorn, HTTPX, Pydantic v2, Cachetools.
-- **Frontend**: Vue 3 (Composition API `<script setup>`), Vite, TypeScript, Tailwind CSS, Lucide Icons.
+1. **Panel de Tasas en Vivo (Card 1):**
+   - **Dólar BCV (`USD/VES`)** y **Euro BCV (`EUR/VES`)** con fecha de vigencia oficial.
+   - **Binance USDT (`USDT/VES`)** con promedio, compra y venta de las mejores órdenes P2P.
+   - **Peso Cúcuta (`COP`)** calculado desde Binance P2P `USDT/COP` (con respaldo de TRM oficial de Colombia) y redondeado a centenas, mostrando pesos por bolívar y tasa por dólar.
+   - **Tasas manuales de pesos:** modal para fijar tus propias tasas locales de `COP/USD` y `COP/Bs.` guardadas en el navegador.
+   - **Brecha cambiaria:** porcentaje y diferencia en bolívares entre el USDT P2P y el dólar BCV.
+2. **Herramientas Unificadas en un Solo Panel (Card 2):**
+   - **Conversor bidireccional:** soporta `USD`, `EUR`, `USDT` y `COP` (`COP ⇄ Bs.` y `COP ⇄ USD`), botones de montos rápidos, intercambio de dirección, copiado formateado y comparativa instantánea del monto en las demás tasas.
+   - **Descuento real:** evalúa si un descuento ofrecido por pagar en divisas (con opción de incluir 3 % de IGTF) realmente supera pagar en bolívares desde USDT, mostrando el porcentaje mínimo de equilibrio.
+   - **Supermercado con IGTF (3 %):** compara pagar en divisas (+3 % IGTF) frente a pagar en bolívares desde USDT, incluyendo desglose del subtotal BCV, recargo IGTF y tasa límite de equilibrio del USDT.
+3. **Diseño, Rendimiento y PWA:**
+   - Interfaz *neo-brutalista / cómic* centrada en escritorio, modo oscuro por defecto y alternador a modo claro con transición circular (`View Transitions API`), además de respeto a `prefers-reduced-motion`.
+   - Soporte offline mediante **Service Worker** (`sw.js`) y caché local de las últimas tasas en `localStorage`.
+4. **Bot de Telegram Integrado:**
+   - Webhook con comandos `/bcv`, `/euro`, `/usdt`, `/tasas`, `/convertir <monto>` y envío diario automático a las 9:00 a. m. (hora de Venezuela) vía Vercel Cron.
 
 ---
 
-## 📦 Estructura del Proyecto
+## Stack Tecnológico
+
+- **Backend:** Python 3.12+, FastAPI, Uvicorn, HTTPX, Pydantic v2.
+- **Frontend:** Vue 3 (`<script setup>`), TypeScript, Vite, Tailwind CSS, Lucide Icons, Fontsource (Inter, Space Grotesk, JetBrains Mono).
+- **Tests:** `unittest` + `FastAPI TestClient` (backend) y `node --test` con TypeScript nativo (frontend).
+
+---
+
+## Estructura del Proyecto
 
 ```text
 CupVE/
+├── api/
+│   ├── index.py                         # Entrypoint serverless para Vercel
+│   └── requirements.txt
 ├── backend/
 │   ├── app/
+│   │   ├── main.py                      # App FastAPI, CORS y precalentamiento de caché
 │   │   ├── models/
-│   │   │   └── rates.py            # Modelos Pydantic (camelCase serializado)
+│   │   │   └── rates.py                 # Esquemas Pydantic (serialización camelCase)
 │   │   ├── routers/
-│   │   │   └── rates.py            # Rutas /api/rates, /api/rates/refresh, /api/convert
-│   │   ├── services/
-│   │   │   └── rate_service.py     # Lógica de scraping/APIs y caché en memoria
-│   │   └── main.py                 # Inicialización de FastAPI, CORS y precalentamiento
-│   ├── requirements.txt            # Dependencias Python
-│   └── .venv/                      # Entorno virtual
+│   │   │   ├── rates.py                 # /api/rates, /api/rates/refresh, /api/convert, /api/health
+│   │   │   └── telegram.py              # /api/telegram/webhook y /api/telegram/daily
+│   │   └── services/
+│   │       ├── rate_service.py          # Obtención de tasas, fallbacks, caché TTL 5 min y conversión
+│   │       └── telegram_service.py      # Comandos del bot y notificaciones diarias
+│   ├── tests/                           # Tests unitarios Python (unittest + TestClient)
+│   └── requirements.txt
+├── docs/
+│   └── ARCHITECTURE.md                  # Documentación técnica y fórmulas financieras
 ├── frontend/
+│   ├── public/                          # Favicon, iconos PWA, manifest.webmanifest y sw.js
 │   ├── src/
-│   │   ├── assets/
 │   │   ├── components/
-│   │   │   ├── HeaderNavbar.vue    # Barra superior con estado en vivo y toggle de tema
-│   │   │   ├── RateCard.vue        # Tarjetas de tasas con desglose de compra/venta
-│   │   │   └── CurrencyConverter.vue # Conversor bidireccional interactivo
+│   │   │   ├── BrandLogo.vue            # Isotipo enmarcado + wordmark SVG vectorial CupVE
+│   │   │   ├── HeaderNavbar.vue         # Barra superior con estado en vivo, chip de tiempo y tema
+│   │   │   ├── RateCard.vue             # Tarjeta de tasa con flash de variación y selección
+│   │   │   ├── ToolsPanel.vue           # Panel unificado de Card 2 con píldora deslizante y KeepAlive
+│   │   │   ├── CurrencyConverter.vue    # Conversor bidireccional y comparativa multi-tasa
+│   │   │   ├── PaymentComparator.vue    # Calculadoras Descuento real y Supermercado con IGTF
+│   │   │   ├── CopSettingsModal.vue     # Modal accesible para tasas manuales de COP
+│   │   │   ├── AmountInput.vue          # Input numérico con formato venezolano y tweening
+│   │   │   ├── AnimatedNumber.vue       # Animación numérica suave
+│   │   │   └── CopyButton.vue           # Botón de copiado con feedback visual
 │   │   ├── composables/
-│   │   │   ├── useRates.ts         # Peticiones, caché y temporizador regresivo
-│   │   │   └── useConverter.ts     # Cálculos matemáticos y copiado
-│   │   ├── types/
-│   │   │   └── rates.ts            # Tipos e interfaces TypeScript
-│   │   ├── App.vue                 # Vista y orquestación principal
-│   │   ├── main.ts
-│   │   └── style.css               # Reglas y componentes Glassmorphism
+│   │   │   ├── useRates.ts              # Fetch, caché offline y temporizador según visibilidad
+│   │   │   ├── useConverter.ts          # Estado reactivo del conversor
+│   │   │   ├── useCopRates.ts           # Override manual de pesos en localStorage
+│   │   │   ├── useTheme.ts              # Tema claro/oscuro con View Transition
+│   │   │   └── useTween.ts              # Interpolación animada de cifras
+│   │   ├── utils/
+│   │   │   ├── comparator.ts            # Fórmulas puras de comparación (IGTF y punto de equilibrio)
+│   │   │   └── format.ts                # Formato/parseo venezolano, tiempo relativo y clipboard
+│   │   ├── types/rates.ts               # Interfaces TypeScript
+│   │   ├── App.vue                      # Layout principal centrado y skeleton loader
+│   │   ├── main.ts                      # Registro de fuentes, CSS y Service Worker
+│   │   └── style.css                    # Estilos cómic, animaciones y accesibilidad
+│   ├── tests/                           # Tests unitarios TypeScript (node --test)
+│   ├── index.html
 │   ├── package.json
 │   ├── tailwind.config.js
-│   └── vite.config.ts              # Configuración de proxy a FastAPI
-├── start-backend.ps1               # Script de inicio rápido del backend
-├── start-frontend.ps1              # Script de inicio rápido del frontend
+│   └── vite.config.ts                   # Proxy /api -> http://127.0.0.1:8000
+├── vercel.json                          # Build, rewrites y cron diario
+├── start-backend.ps1                    # Script de inicio rápido (Windows)
+├── start-frontend.ps1                   # Script de inicio rápido (Windows)
 └── README.md
 ```
 
 ---
 
-## ⚡ Instrucciones de Ejecución
+## Ejecución en Local
 
 ### 1. Backend (FastAPI)
 
-En una terminal de PowerShell dentro de `CupVE/backend`:
+**Linux / macOS:**
+```bash
+cd backend
+python3 -m venv .venv-linux
+./.venv-linux/bin/pip install -r requirements.txt
+./.venv-linux/bin/uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
 
+**Windows (PowerShell):**
 ```powershell
+cd backend
 .\.venv\Scripts\Activate.ps1
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+# o desde la raíz: .\start-backend.ps1
 ```
 
-O simplemente ejecutando el script desde la raíz:
-```powershell
-.\start-backend.ps1
-```
-
-La documentación interactiva Swagger estará disponible en:
-- `http://localhost:8000/docs`
+Documentación interactiva OpenAPI/Swagger en `http://127.0.0.1:8000/docs`.
 
 ### 2. Frontend (Vue 3 + Vite)
 
-En una segunda terminal dentro de `CupVE/frontend`:
-
-```powershell
+```bash
+cd frontend
+npm install
 npm run dev
 ```
 
-O desde la raíz:
-```powershell
-.\start-frontend.ps1
-```
-
-Abre en tu navegador:
-- `http://localhost:5173`
+Abre en el navegador: `http://localhost:5173`.
 
 ---
 
-## 📡 Endpoints de la API
+## Tests Unitarios y Compilación
+
+### Backend
+```bash
+./backend/.venv-linux/bin/python -m unittest discover -s backend/tests -v
+```
+*(En Windows: `.\backend\.venv\Scripts\python.exe -m unittest discover -s backend/tests -v`).*
+
+### Frontend
+```bash
+cd frontend
+npm test
+npm run build
+```
+
+---
+
+## Endpoints de la API
 
 | Método | Endpoint | Descripción |
 | :--- | :--- | :--- |
-| `GET` | `/api/rates` | Obtiene todas las tasas (BCV USD, BCV EUR, USDT) con caché en memoria. |
-| `POST` | `/api/rates/refresh` | Invalida la caché y obtiene los datos más recientes en vivo. |
-| `POST` | `/api/convert` | Realiza conversiones entre divisas extranjeras y Bolívares. |
+| `GET` | `/api/rates` | Devuelve las tasas actuales (`bcvUsd`, `bcvEur`, `binanceUsdt`, `cucutaCop`) con caché de 5 min y cabeceras CDN (`s-maxage=60`). |
+| `POST` | `/api/rates/refresh` | Invalida la caché en memoria y obtiene tasas nuevas desde los proveedores. |
+| `POST` | `/api/convert` | Convierte montos entre `USD`, `EUR`, `USDT`, `COP` y `VES`. |
 | `GET` | `/api/health` | Comprobación de estado del servicio. |
-| `POST` | `/api/telegram/webhook` | Webhook del bot de Telegram (responde comandos en tu chat). |
-| `GET` | `/api/telegram/daily` | Envía la tasa BCV del día a tu chat (lo llama Vercel Cron). |
+| `POST` | `/api/telegram/webhook` | Webhook del bot de Telegram (requiere `X-Telegram-Bot-Api-Secret-Token`). |
+| `GET` | `/api/telegram/daily` | Envía la tasa BCV del día al chat configurado (requiere `Authorization: Bearer <CRON_SECRET>`). |
 
 ---
 
-## 🤖 Bot de Telegram (tasa BCV diaria)
+## Bot de Telegram (tasa BCV diaria)
 
-El bot responde solo en tu chat personal a `/bcv`, `/euro`, `/usdt`, `/tasas` y `/convertir 20`, y envía la tasa BCV cada día a las 9:00 a. m. (hora de Venezuela) mediante Vercel Cron.
+El bot responde únicamente en el chat configurado (`TELEGRAM_CHAT_ID`) a `/bcv`, `/euro`, `/usdt`, `/tasas` y `/convertir <monto>`, y envía la tasa BCV todos los días a las 9:00 a. m. (VET) mediante Vercel Cron.
 
 1. Crea el bot con [@BotFather](https://t.me/BotFather) y copia el token.
-2. Define estas variables de entorno en Vercel y vuelve a desplegar:
+2. Configura las variables de entorno en Vercel y vuelve a desplegar:
 
 | Variable | Descripción |
 | :--- | :--- |
 | `TELEGRAM_BOT_TOKEN` | Token entregado por BotFather. |
-| `TELEGRAM_WEBHOOK_SECRET` | Cadena aleatoria (letras, números, `_` y `-`) que valida las llamadas de Telegram. |
-| `CRON_SECRET` | Cadena aleatoria; Vercel Cron la envía como `Authorization: Bearer`. |
-| `TELEGRAM_CHAT_ID` | ID de tu chat (ver paso 4). |
+| `TELEGRAM_WEBHOOK_SECRET` | Secreto aleatorio (letras, números, `_` y `-`) que valida las llamadas de Telegram. |
+| `CRON_SECRET` | Secreto aleatorio; Vercel Cron lo envía en `Authorization: Bearer`. |
+| `TELEGRAM_CHAT_ID` | ID del chat autorizado (ver paso 4). |
 
 3. Registra el webhook:
 
@@ -147,4 +182,4 @@ curl "https://api.telegram.org/bot<TOKEN>/setWebhook" \
   -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
 ```
 
-4. Escribe `/start` al bot: mientras `TELEGRAM_CHAT_ID` no esté definido, responde con tu chat ID. Guárdalo en Vercel y vuelve a desplegar.
+4. Escribe `/start` al bot: mientras `TELEGRAM_CHAT_ID` no esté definido, responderá con tu chat ID. Guárdalo en Vercel y vuelve a desplegar.

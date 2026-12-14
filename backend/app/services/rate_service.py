@@ -1,7 +1,7 @@
 import asyncio
 from datetime import datetime, timezone
 import logging
-from typing import Optional, Dict, Any
+from typing import Optional, Dict
 import httpx
 
 from app.models.rates import RateItem, RatesResponse, ConversionResponse
@@ -16,6 +16,11 @@ DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
 )
+BINANCE_P2P_HEADERS = {
+    "User-Agent": DEFAULT_USER_AGENT,
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+}
 
 
 class RateService:
@@ -59,12 +64,6 @@ class RateService:
         Fetch Binance P2P market prices for USDT/VES (Buy and Sell ads),
         calculating average, buy, and sell prices from the order book.
         """
-        headers = {
-            "User-Agent": DEFAULT_USER_AGENT,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        }
-
         # Helper to fetch prices for a given tradeType ('BUY' or 'SELL')
         async def fetch_prices_for_type(trade_type: str) -> list[float]:
             payload = {
@@ -75,7 +74,7 @@ class RateService:
                 "rows": 5,
                 "tradeType": trade_type,
             }
-            res = await client.post(BINANCE_P2P_SEARCH_URL, json=payload, headers=headers, timeout=12.0)
+            res = await client.post(BINANCE_P2P_SEARCH_URL, json=payload, headers=BINANCE_P2P_HEADERS, timeout=12.0)
             res.raise_for_status()
             result_json = res.json()
             items = result_json.get("data", [])
@@ -116,11 +115,6 @@ class RateService:
         """
         cop_per_usd = 3200.0
         is_reference = True
-        headers = {
-            "User-Agent": DEFAULT_USER_AGENT,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-        }
 
         # Try Binance P2P COP first
         try:
@@ -132,7 +126,7 @@ class RateService:
                 "rows": 5,
                 "tradeType": "BUY",
             }
-            res = await client.post(BINANCE_P2P_SEARCH_URL, json=payload, headers=headers, timeout=10.0)
+            res = await client.post(BINANCE_P2P_SEARCH_URL, json=payload, headers=BINANCE_P2P_HEADERS, timeout=10.0)
             if res.status_code == 200:
                 data = res.json().get("data", [])
                 prices = [float(item["adv"]["price"]) for item in data if "adv" in item and "price" in item["adv"]]
@@ -141,6 +135,9 @@ class RateService:
                     is_reference = False
         except Exception as exc:
             logger.warning("Binance P2P COP fetch failed, trying TRM fallback: %s", exc)
+
+        # Fallback to official Colombia TRM whenever Binance P2P yielded no COP rate
+        if is_reference:
             try:
                 trm_url = "https://www.datos.gov.co/resource/32sa-8pi3.json?%24limit=1&%24order=vigenciadesde%20DESC"
                 trm_res = await client.get(trm_url, timeout=8.0)

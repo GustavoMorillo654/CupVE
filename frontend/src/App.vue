@@ -16,30 +16,45 @@
       @refresh="refreshManually"
     />
 
-    <main id="contenido" class="flex-1 max-w-[90rem] w-full mx-auto px-3 sm:px-5 lg:px-8 py-3 sm:py-5 lg:py-8">
+    <main
+      id="contenido"
+      class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 lg:px-8 pt-5 pb-6 sm:pt-7 sm:pb-8 lg:py-10 lg:flex lg:flex-col lg:justify-center"
+    >
       <p class="sr-only" aria-live="polite">{{ refreshAnnouncement }}</p>
 
       <Transition name="fade" mode="out-in">
         <!-- Loading skeleton, same shape as the real layout -->
-        <div v-if="isLoading && !rates" key="skeleton" class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6 items-start" aria-busy="true" aria-label="Cargando tasas">
-          <div class="space-y-3 sm:space-y-4">
-          <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
-            <div v-for="i in 4" :key="i" class="comic-panel p-3 sm:p-4 h-36 sm:h-44 animate-pulse flex flex-col justify-between">
-              <div class="flex items-center gap-2">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 skeleton-block rounded-xl"></div>
-                <div class="w-20 h-4 skeleton-block rounded"></div>
+        <div v-if="isLoading && !rates" key="skeleton" class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6 items-start lg:items-stretch" aria-busy="true" aria-label="Cargando tasas">
+          <div class="min-w-0 lg:flex lg:flex-col lg:rounded-2xl lg:border-2 lg:border-slate-900 lg:bg-white lg:shadow-[5px_5px_0px_0px_rgba(15,23,42,1)] lg:dark:border-slate-500 lg:dark:bg-slate-900 lg:dark:shadow-[5px_5px_0px_0px_rgba(52,211,153,0.35)]">
+            <div class="flex items-center justify-between gap-3 lg:px-6 lg:py-3 lg:border-b-2 lg:border-slate-900 lg:dark:border-slate-500">
+              <div class="w-36 h-6 skeleton-block rounded animate-pulse"></div>
+              <div class="w-28 h-11 skeleton-block rounded-lg animate-pulse"></div>
+            </div>
+            <div class="mt-2 lg:mt-0 lg:p-6 space-y-3 sm:space-y-4">
+              <div class="grid grid-cols-2 gap-2.5 sm:gap-4">
+                <div v-for="i in 4" :key="i" class="comic-panel p-3 sm:p-4 h-36 sm:h-44 animate-pulse flex flex-col justify-between">
+                  <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 skeleton-block rounded-xl"></div>
+                    <div class="w-20 h-4 skeleton-block rounded"></div>
+                  </div>
+                  <div class="w-28 h-8 skeleton-block rounded-lg"></div>
+                  <div class="w-24 h-3 skeleton-block rounded"></div>
+                </div>
               </div>
-              <div class="w-28 h-8 skeleton-block rounded-lg"></div>
-              <div class="w-24 h-3 skeleton-block rounded"></div>
+              <div class="h-12 w-full rounded-xl skeleton-block animate-pulse"></div>
             </div>
           </div>
-          <div class="h-12 w-full rounded-xl skeleton-block animate-pulse"></div>
-          </div>
-          <div class="comic-panel p-5 h-80 animate-pulse flex flex-col justify-between">
-            <div class="w-40 h-6 skeleton-block rounded-lg"></div>
-            <div class="h-12 skeleton-block rounded-xl"></div>
-            <div class="h-12 skeleton-block rounded-xl"></div>
-            <div class="h-10 skeleton-block rounded-xl"></div>
+
+          <div class="comic-panel flex flex-col animate-pulse">
+            <div class="px-3 py-2.5 sm:px-4 sm:py-3 lg:px-6 lg:py-3 border-b-2 border-slate-900 dark:border-slate-500 flex items-center gap-2">
+              <div v-for="i in 3" :key="i" class="flex-1 h-11 skeleton-block rounded-lg"></div>
+            </div>
+            <div class="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+              <div class="w-40 h-6 skeleton-block rounded-lg"></div>
+              <div class="h-12 skeleton-block rounded-xl"></div>
+              <div class="h-12 skeleton-block rounded-xl"></div>
+              <div class="h-16 skeleton-block rounded-xl"></div>
+            </div>
           </div>
         </div>
 
@@ -117,53 +132,13 @@
             </div>
           </section>
 
-          <div class="space-y-3 sm:space-y-4 min-w-0 lg:flex lg:flex-col">
-          <!-- Tool switcher -->
-          <div class="segmented" role="tablist" aria-label="Herramientas">
-            <button
-              v-for="tab in tabs"
-              :key="tab.id"
-              :id="`tab-${tab.id}`"
-              type="button"
-              role="tab"
-              :aria-selected="activeMobileTab === tab.id"
-              :aria-controls="`${tab.id}-section`"
-              @click="activeMobileTab = tab.id"
-              class="segmented-item"
-              :class="{ '!bg-emerald-400 !text-slate-950': activeMobileTab === tab.id }"
-            >
-              <component :is="tab.icon" class="w-4 h-4" aria-hidden="true" />
-              {{ tab.label }}
-            </button>
-          </div>
-
-          <div
-            v-show="activeMobileTab === 'converter'"
-            id="converter-section"
-            role="tabpanel"
-            aria-labelledby="tab-converter"
-            class="panel-in lg:flex-1"
-          >
-            <CurrencyConverter
-              ref="converterRef"
-              :rates="effectiveRates"
-              @rateChange="handleConverterRateChange"
-              @configureCop="isCopSettingsOpen = true"
-            />
-          </div>
-
-          <div
-            v-for="mode in comparatorModes"
-            v-show="activeMobileTab === mode"
-            :key="mode"
-            :id="`${mode}-section`"
-            role="tabpanel"
-            :aria-labelledby="`tab-${mode}`"
-            class="panel-in lg:flex-1"
-          >
-            <PaymentComparator :rates="effectiveRates" :mode="mode" />
-          </div>
-          </div>
+          <ToolsPanel
+            ref="toolsPanelRef"
+            v-model="activeToolTab"
+            :rates="effectiveRates"
+            @rateChange="handleConverterRateChange"
+            @configureCop="isCopSettingsOpen = true"
+          />
         </div>
       </Transition>
     </main>
@@ -174,8 +149,8 @@
       @close="isCopSettingsOpen = false"
     />
 
-    <footer class="w-full border-t-2 border-slate-900 dark:border-slate-500 py-3 px-4 sm:px-6 bg-white dark:bg-slate-950 mt-auto">
-      <div class="max-w-[90rem] lg:px-4 mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 text-center md:text-left">
+    <footer class="w-full border-t-2 border-slate-900 dark:border-slate-500 py-3 bg-white dark:bg-slate-950 mt-auto">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-400 text-center md:text-left">
         <p>
           Datos referenciales de fuentes públicas (BCV y Binance P2P). Sin intermediación financiera.
         </p>
@@ -198,12 +173,11 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
-import { ExternalLink, TrendingUp, ArrowLeftRight, Percent, ShoppingCart, Settings2 } from 'lucide-vue-next';
+import { ExternalLink, TrendingUp, Settings2 } from 'lucide-vue-next';
 import HeaderNavbar from './components/HeaderNavbar.vue';
 import RateCard from './components/RateCard.vue';
 import AnimatedNumber from './components/AnimatedNumber.vue';
-import CurrencyConverter from './components/CurrencyConverter.vue';
-import PaymentComparator from './components/PaymentComparator.vue';
+import ToolsPanel, { type ToolTab } from './components/ToolsPanel.vue';
 import CopSettingsModal from './components/CopSettingsModal.vue';
 import { useCopRates, applyManualCop } from './composables/useCopRates';
 import { useRates } from './composables/useRates';
@@ -220,8 +194,8 @@ const {
   refreshManually,
 } = useRates();
 
-// Reference to the CurrencyConverter component instance
-const converterRef = ref<InstanceType<typeof CurrencyConverter> | null>(null);
+// Reference to the ToolsPanel component instance
+const toolsPanelRef = ref<InstanceType<typeof ToolsPanel> | null>(null);
 
 const selectedRateKey = ref<RateKey>('bcv_usd');
 
@@ -269,9 +243,10 @@ watch(
  * ((USDT - BCV) / BCV) * 100
  */
 const exchangeGapPercent = computed<number>(() => {
-  if (!rates.value || rates.value.bcvUsd.rate <= 0) return 0;
-  const bcv = rates.value.bcvUsd.rate;
-  const usdt = rates.value.binanceUsdt.rate;
+  const data = effectiveRates.value;
+  if (!data || data.bcvUsd.rate <= 0) return 0;
+  const bcv = data.bcvUsd.rate;
+  const usdt = data.binanceUsdt.rate;
   return ((usdt - bcv) / bcv) * 100;
 });
 
@@ -279,27 +254,19 @@ const exchangeGapPercent = computed<number>(() => {
  * Absolute currency difference in Bolivares between Binance USDT and BCV USD.
  */
 const exchangeGapAmount = computed<number>(() => {
-  if (!rates.value) return 0;
-  return rates.value.binanceUsdt.rate - rates.value.bcvUsd.rate;
+  const data = effectiveRates.value;
+  if (!data) return 0;
+  return data.binanceUsdt.rate - data.bcvUsd.rate;
 });
 
-type ToolTab = 'converter' | 'discount' | 'igtf';
-const tabs: { id: ToolTab; label: string; icon: typeof ArrowLeftRight }[] = [
-  { id: 'converter', label: 'Conversor', icon: ArrowLeftRight },
-  { id: 'discount', label: 'Descuento', icon: Percent },
-  { id: 'igtf', label: 'Súper', icon: ShoppingCart },
-];
-const comparatorModes = ['discount', 'igtf'] as const;
-const activeMobileTab = ref<ToolTab>('converter');
+const activeToolTab = ref<ToolTab>('converter');
 
 /**
  * Handles selecting a rate from a dashboard card.
  */
 const handleSelectRate = (key: RateKey) => {
   selectedRateKey.value = key;
-  activeMobileTab.value = 'converter';
-  if (converterRef.value) {
-    converterRef.value.selectRate(key);
-  }
+  activeToolTab.value = 'converter';
+  toolsPanelRef.value?.selectRate(key);
 };
 </script>

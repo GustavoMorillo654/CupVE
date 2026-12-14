@@ -1,4 +1,4 @@
-const CACHE = 'cupve-v1';
+const CACHE = 'cupve-v2';
 // Module scripts are requested with an Origin header; don't let `Vary: Origin` hide cached copies.
 const MATCH = { ignoreVary: true };
 

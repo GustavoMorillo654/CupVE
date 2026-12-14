@@ -1,5 +1,5 @@
 <template>
-  <section class="comic-panel p-4 sm:p-6 xl:p-7 h-full flex flex-col gap-4" aria-labelledby="converter-title">
+  <section class="flex-1 flex flex-col gap-4 lg:gap-5" aria-labelledby="converter-title">
     <!-- Header -->
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
@@ -15,35 +15,37 @@
     </div>
 
     <!-- Mode Switcher when Colombian Peso (COP) is active -->
-    <div v-if="activeRateKey === 'cucuta_cop'" class="segmented panel-in" role="group" aria-label="Moneda de destino">
-      <button
-        type="button"
-        @click="setCopTargetCurrency('VES')"
-        :aria-pressed="copTargetCurrency === 'VES'"
-        class="segmented-item"
-        :class="{ '!bg-emerald-400 !text-slate-950': copTargetCurrency === 'VES' }"
-      >
-        Pesos ⇄ Bolívares
-      </button>
-      <button
-        type="button"
-        @click="setCopTargetCurrency('USD')"
-        :aria-pressed="copTargetCurrency === 'USD'"
-        class="segmented-item"
-        :class="{ '!bg-emerald-400 !text-slate-950': copTargetCurrency === 'USD' }"
-      >
-        Pesos ⇄ Dólares
-      </button>
-      <button
-        type="button"
-        @click="$emit('configureCop')"
-        class="segmented-item !flex-none !px-3"
-        aria-label="Configurar tasas de pesos"
-      >
-        <Settings2 class="w-4 h-4" aria-hidden="true" />
-        <span class="hidden sm:inline">Tasas</span>
-      </button>
-    </div>
+    <Transition name="tab-fade">
+      <div v-if="activeRateKey === 'cucuta_cop'" class="segmented" role="group" aria-label="Moneda de destino">
+        <button
+          type="button"
+          @click="setCopTargetCurrency('VES')"
+          :aria-pressed="copTargetCurrency === 'VES'"
+          class="segmented-item"
+          :class="{ '!bg-emerald-400 !text-slate-950': copTargetCurrency === 'VES' }"
+        >
+          Pesos ⇄ Bolívares
+        </button>
+        <button
+          type="button"
+          @click="setCopTargetCurrency('USD')"
+          :aria-pressed="copTargetCurrency === 'USD'"
+          class="segmented-item"
+          :class="{ '!bg-emerald-400 !text-slate-950': copTargetCurrency === 'USD' }"
+        >
+          Pesos ⇄ Dólares
+        </button>
+        <button
+          type="button"
+          @click="$emit('configureCop')"
+          class="segmented-item !flex-none !px-3"
+          aria-label="Configurar tasas de pesos"
+        >
+          <Settings2 class="w-4 h-4" aria-hidden="true" />
+          <span class="hidden sm:inline">Tasas</span>
+        </button>
+      </div>
+    </Transition>
 
     <!-- Amount fields: they trade places when the direction is swapped -->
     <TransitionGroup
@@ -96,7 +98,7 @@
         @click="applyPreset(preset)"
         type="button"
         :aria-pressed="foreignInput === preset.toString()"
-        class="comic-button min-h-11 min-w-[3.25rem] px-3 text-sm font-bold flex-1 sm:flex-none"
+        class="comic-button min-h-11 min-w-[3.25rem] px-3 text-sm font-bold flex-1"
         :class="
           foreignInput === preset.toString()
             ? 'bg-emerald-400 text-slate-950'
@@ -108,24 +110,26 @@
     </div>
 
     <!-- Result, stated in full -->
-    <div class="comic-box p-3 bg-emerald-100 text-slate-950 dark:bg-emerald-950/70 dark:text-emerald-50 dark:!border-emerald-500" aria-live="polite">
+    <div class="comic-box p-3.5 sm:p-4 bg-emerald-100 text-slate-950 dark:bg-emerald-950/70 dark:text-emerald-50 dark:!border-emerald-500" aria-live="polite">
       <p class="text-lg sm:text-xl font-black font-mono tabular-nums leading-snug">{{ resultText }}</p>
       <p class="text-sm font-semibold mt-0.5">Tasa aplicada: {{ appliedRateText }}</p>
     </div>
 
     <!-- Same amount at the other rates -->
-    <div v-if="otherRates.length" class="comic-box p-3 bg-slate-50 dark:bg-slate-950/60">
-      <h3 class="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400 mb-1.5">
+    <div v-if="comparisonRows.length" class="comic-box p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950/60">
+      <h3 class="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400 mb-2">
         El mismo monto a otras tasas
       </h3>
-      <ul class="space-y-1">
-        <li v-for="other in otherRates" :key="other.key" class="flex items-baseline justify-between gap-3 text-sm">
-          <span class="font-semibold text-slate-700 dark:text-slate-300">{{ other.label }}</span>
-          <span class="font-mono font-bold tabular-nums text-slate-900 dark:text-white">
-            Bs. <AnimatedNumber :value="other.total" />
-          </span>
-        </li>
-      </ul>
+      <Transition name="tab-fade" mode="out-in">
+        <ul :key="activeRateKey" class="space-y-1.5">
+          <li v-for="row in comparisonRows" :key="row.key" class="flex items-baseline justify-between gap-3 text-sm">
+            <span class="font-semibold text-slate-700 dark:text-slate-300">{{ row.label }}</span>
+            <span class="font-mono font-bold tabular-nums whitespace-nowrap" :class="row.toneClass || 'text-slate-900 dark:text-white'">
+              {{ row.prefix }}<AnimatedNumber :value="row.value" :decimals="row.decimals ?? 2" />{{ row.suffix || '' }}
+            </span>
+          </li>
+        </ul>
+      </Transition>
     </div>
   </section>
 </template>
@@ -155,7 +159,6 @@ const ratesRef = toRef(props, 'rates');
 const {
   activeRateKey,
   activeRateOption,
-  rateOptions,
   foreignInput,
   vesInput,
   conversionDirection,
@@ -222,14 +225,121 @@ const handleSwap = (): void => {
 
 const foreignAmount = computed<number>(() => parseFloat(foreignInput.value) || 0);
 
-/** The typed amount converted with the other bolívar rates, for comparison. */
-const otherRates = computed(() => {
-  // Only dollar-denominated rates are comparable for the same amount.
-  const dollarKeys: RateKey[] = ['bcv_usd', 'binance_usdt'];
-  if (!dollarKeys.includes(activeRateKey.value)) return [];
-  return rateOptions.value
-    .filter((opt) => dollarKeys.includes(opt.key) && opt.key !== activeRateKey.value)
-    .map((opt) => ({ key: opt.key, label: opt.label, total: foreignAmount.value * opt.rate }));
+interface ComparisonRow {
+  key: string;
+  label: string;
+  prefix: string;
+  value: number;
+  suffix?: string;
+  decimals?: number;
+  toneClass?: string;
+}
+
+/** The typed amount compared against the remaining relevant rates. */
+const comparisonRows = computed<ComparisonRow[]>(() => {
+  const data = props.rates;
+  if (!data) return [];
+
+  const amount = foreignAmount.value;
+  const bcvUsd = data.bcvUsd.rate;
+  const bcvEur = data.bcvEur.rate;
+  const usdt = data.binanceUsdt.rate;
+  const gapBs = (usdt - bcvUsd) * amount;
+  const gapPct = bcvUsd > 0 ? ((usdt - bcvUsd) / bcvUsd) * 100 : 0;
+  const gapSign = gapBs >= 0 ? '+' : '−';
+  const gapLabel = `${gapPct >= 0 ? '+' : ''}${formatNumber(gapPct, 1)} %`;
+
+  if (activeRateKey.value === 'bcv_usd') {
+    const rows: ComparisonRow[] = [
+      { key: 'usdt', label: 'Binance USDT (Promedio)', prefix: 'Bs. ', value: amount * usdt },
+      {
+        key: 'gap',
+        label: `Diferencia vs USDT (${gapLabel})`,
+        prefix: `${gapSign}Bs. `,
+        value: Math.abs(gapBs),
+        toneClass: 'text-amber-700 dark:text-amber-300',
+      },
+    ];
+    if (bcvEur > 0) {
+      rows.push({
+        key: 'eur_equiv',
+        label: 'Equivalente a Euro BCV',
+        prefix: '€',
+        value: (amount * bcvUsd) / bcvEur,
+      });
+    }
+    return rows;
+  }
+
+  if (activeRateKey.value === 'binance_usdt') {
+    const rows: ComparisonRow[] = [
+      { key: 'bcv', label: 'Dólar Oficial (BCV)', prefix: 'Bs. ', value: amount * bcvUsd },
+      {
+        key: 'gap',
+        label: `Diferencia sobre BCV (${gapLabel})`,
+        prefix: `${gapSign}Bs. `,
+        value: Math.abs(gapBs),
+        toneClass: 'text-emerald-700 dark:text-emerald-400',
+      },
+    ];
+    const sell = data.binanceUsdt.sell;
+    if (sell) {
+      rows.push({
+        key: 'usdt_sell',
+        label: 'Binance Venta (P2P)',
+        prefix: 'Bs. ',
+        value: amount * sell,
+      });
+    }
+    return rows;
+  }
+
+  if (activeRateKey.value === 'bcv_eur') {
+    const vesTotal = amount * bcvEur;
+    const rows: ComparisonRow[] = [];
+    if (bcvUsd > 0) {
+      rows.push({ key: 'usd_bcv', label: 'En Dólar Oficial (BCV)', prefix: '$', value: vesTotal / bcvUsd, suffix: ' USD' });
+    }
+    if (usdt > 0) {
+      rows.push({ key: 'usdt', label: 'En Binance USDT', prefix: '', value: vesTotal / usdt, suffix: ' ₮' });
+    }
+    if (bcvUsd > 0 && usdt > 0) {
+      rows.push({
+        key: 'eur_usd_diff',
+        label: 'Brecha en dólares (BCV − USDT)',
+        prefix: '$',
+        value: Math.max(0, vesTotal / bcvUsd - vesTotal / usdt),
+        suffix: ' USD',
+        toneClass: 'text-emerald-700 dark:text-emerald-400',
+      });
+    }
+    return rows;
+  }
+
+  // cucuta_cop: show the complementary pair in VES / USD / USDT
+  const copUsdRate = data.cucutaCop.sell || 3200;
+  const copVesRate = data.cucutaCop.rate || 0;
+  if (targetIsUsd.value) {
+    const vesEquiv = amount * copVesRate;
+    const usdAmount = copUsdRate > 0 ? amount / copUsdRate : 0;
+    return [
+      { key: 'ves_border', label: 'En Bolívares (Frontera)', prefix: 'Bs. ', value: vesEquiv },
+      { key: 'bcv_ref', label: 'Esos USD a Dólar BCV', prefix: 'Bs. ', value: usdAmount * bcvUsd },
+      { key: 'usdt_ref', label: 'Esos USD a Binance USDT', prefix: 'Bs. ', value: usdAmount * usdt },
+    ];
+  }
+
+  const vesTotal = amount * copVesRate;
+  const rows: ComparisonRow[] = [
+    { key: 'usd_border', label: 'En Dólares (Frontera)', prefix: '$', value: copUsdRate > 0 ? amount / copUsdRate : 0, suffix: ' USD' },
+  ];
+  if (bcvUsd > 0) {
+    rows.push({ key: 'bcv_ref', label: 'Esos Bs. a Dólar BCV', prefix: '$', value: vesTotal / bcvUsd, suffix: ' USD' });
+  }
+  if (usdt > 0) {
+    rows.push({ key: 'usdt_ref', label: 'Esos Bs. a Binance USDT', prefix: '', value: vesTotal / usdt, suffix: ' ₮' });
+  }
+  return rows;
 });
 
 const appliedRateText = computed<string>(() => {

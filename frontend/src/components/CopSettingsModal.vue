@@ -1,6 +1,6 @@
 <template>
   <Teleport to="body">
-    <Transition name="fade">
+    <Transition name="modal" :duration="{ enter: 280, leave: 200 }">
       <div
         v-if="open"
         class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 bg-slate-950/60"
@@ -12,7 +12,7 @@
           role="dialog"
           aria-modal="true"
           aria-labelledby="cop-settings-title"
-          class="comic-panel panel-in w-full max-w-md max-h-full !overflow-y-auto p-4 sm:p-6 flex flex-col gap-4"
+          class="comic-panel modal-sheet w-full max-w-md max-h-full !overflow-y-auto p-4 sm:p-6 flex flex-col gap-4"
           @submit.prevent="save"
         >
           <div class="flex items-start justify-between gap-3">

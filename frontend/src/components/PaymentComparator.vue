@@ -1,5 +1,9 @@
 <template>
-  <section class="comic-panel p-4 sm:p-6 xl:p-7 h-full flex flex-col gap-4" :aria-labelledby="`${mode}-title`">
+  <section
+    class="flex-1 flex flex-col"
+    :class="isDiscount ? 'gap-4' : 'gap-3'"
+    :aria-labelledby="`${mode}-title`"
+  >
     <!-- Header -->
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
@@ -69,7 +73,7 @@
         @click="applyPreset(preset)"
         type="button"
         :aria-pressed="presetModel === preset.toString()"
-        class="comic-button min-h-11 min-w-[3.25rem] px-2 sm:px-3 text-sm font-bold whitespace-nowrap flex-1 sm:flex-none"
+        class="comic-button min-h-11 min-w-[3.25rem] px-2 sm:px-3 text-sm font-bold whitespace-nowrap flex-1"
         :class="
           presetModel === preset.toString()
             ? 'bg-emerald-400 text-slate-950'
@@ -91,12 +95,14 @@
     <!-- Cash vs bolívares bought with USDT, both in dollars -->
     <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
       <div
-        class="comic-box p-3 flex flex-col gap-1"
+        class="comic-box p-3 flex flex-col gap-1 transition-colors duration-300"
         :class="winner === 'cash' ? betterClass : 'bg-slate-50 dark:bg-slate-950/60'"
       >
         <div class="flex items-center justify-between gap-2 min-h-6">
           <span class="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">En divisas</span>
-          <span v-if="winner === 'cash'" class="comic-badge bg-emerald-400 text-slate-950 !px-1.5">Mejor</span>
+          <Transition name="badge-pop">
+            <span v-if="winner === 'cash'" class="comic-badge bg-emerald-400 text-slate-950 !px-1.5">Mejor</span>
+          </Transition>
         </div>
         <div class="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
           $<AnimatedNumber :value="cashCost" />
@@ -110,12 +116,14 @@
       </div>
 
       <div
-        class="comic-box p-3 flex flex-col gap-1"
+        class="comic-box p-3 flex flex-col gap-1 transition-colors duration-300"
         :class="winner === 'ves' ? betterClass : 'bg-slate-50 dark:bg-slate-950/60'"
       >
         <div class="flex items-center justify-between gap-2 min-h-6">
           <span class="text-xs font-bold uppercase tracking-wide text-slate-700 dark:text-slate-300">En bolívares</span>
-          <span v-if="winner === 'ves'" class="comic-badge bg-emerald-400 text-slate-950 !px-1.5">Mejor</span>
+          <Transition name="badge-pop">
+            <span v-if="winner === 'ves'" class="comic-badge bg-emerald-400 text-slate-950 !px-1.5">Mejor</span>
+          </Transition>
         </div>
         <div class="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 dark:text-white">
           <AnimatedNumber :value="usdtCost" /> ₮
@@ -129,9 +137,32 @@
       </div>
     </div>
 
+    <!-- Payment breakdown for Supermarket IGTF mode -->
+    <div v-if="!isDiscount" class="comic-box p-2.5 sm:p-3 bg-slate-50 dark:bg-slate-950/60">
+      <h3 class="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-400 mb-1">
+        Desglose del pago
+      </h3>
+      <ul class="space-y-1 text-sm">
+        <li class="flex items-baseline justify-between gap-3">
+          <span class="font-semibold text-slate-700 dark:text-slate-300">
+            Subtotal BCV (Bs. {{ formatNumber(bcvRate) }})
+          </span>
+          <span class="font-mono font-bold tabular-nums whitespace-nowrap text-slate-900 dark:text-white">
+            Bs. <AnimatedNumber :value="vesToPay" />
+          </span>
+        </li>
+        <li class="flex items-baseline justify-between gap-3">
+          <span class="font-semibold text-slate-700 dark:text-slate-300">Recargo IGTF en efectivo (3 %)</span>
+          <span class="font-mono font-bold tabular-nums whitespace-nowrap text-amber-700 dark:text-amber-300">
+            +$<AnimatedNumber :value="igtfAmount" />
+          </span>
+        </li>
+      </ul>
+    </div>
+
     <!-- Verdict -->
     <div
-      class="comic-box p-3 sm:p-3.5 mt-auto text-slate-950"
+      class="comic-box p-3 text-slate-950 transition-colors duration-300"
       :class="
         isDiscount && winner === 'ves' && discountPercent > 0
           ? 'bg-amber-200 dark:bg-amber-300'
@@ -147,6 +178,9 @@
       <p v-if="hasPrice && isDiscount" class="text-sm font-semibold leading-snug mt-0.5">
         El descuento conviene solo si pasa de {{ formatNumber(breakEvenDiscount, 2) }} %.
       </p>
+      <p v-else-if="hasPrice && !isDiscount && breakEvenUsdt > 0" class="text-sm font-semibold leading-snug mt-0.5">
+        En efectivo solo conviene si el USDT baja de Bs. {{ formatNumber(breakEvenUsdt) }}.
+      </p>
     </div>
   </section>
 </template>
@@ -156,11 +190,10 @@ import { ref, computed, watch } from 'vue';
 import { Sparkles } from 'lucide-vue-next';
 import type { RatesResponse } from '../types/rates';
 import { formatNumber, copyText } from '../utils/format';
+import { calculateComparison } from '../utils/comparator';
 import AmountInput from './AmountInput.vue';
 import AnimatedNumber from './AnimatedNumber.vue';
 import CopyButton from './CopyButton.vue';
-
-const IGTF_RATE = 0.03;
 
 interface Props {
   rates: RatesResponse | null;
@@ -187,7 +220,7 @@ const hasPrice = computed<boolean>(() => price.value > 0);
 const discountPercent = computed<number>(() =>
   isDiscount.value ? Math.min(100, Math.max(0, parseFloat(discountInput.value) || 0)) : 0
 );
-const igtf = computed<number>(() => (isDiscount.value && !discountHasIgtf.value ? 0 : IGTF_RATE));
+const applyIgtf = computed<boolean>(() => !isDiscount.value || discountHasIgtf.value);
 
 const bcvRate = computed<number>(() => props.rates?.bcvUsd.rate || 0);
 const usdtRate = computed<number>(() => props.rates?.binanceUsdt.rate || 0);
@@ -200,32 +233,28 @@ const applyPreset = (preset: number): void => {
   else priceInput.value = preset.toString();
 };
 
-/** Dollars handed over in cash: price minus the announced discount, plus IGTF. */
-const cashCost = computed<number>(() => price.value * (1 - discountPercent.value / 100) * (1 + igtf.value));
-const cashCostCop = computed<number>(() => cashCost.value * copPerUsd.value);
+const metrics = computed(() =>
+  calculateComparison({
+    price: price.value,
+    bcvRate: bcvRate.value,
+    usdtRate: usdtRate.value,
+    copPerUsd: copPerUsd.value,
+    discountPercent: discountPercent.value,
+    applyIgtf: applyIgtf.value,
+  })
+);
 
-/** Bolívares charged at the register: full price at the BCV rate. */
-const vesToPay = computed<number>(() => price.value * bcvRate.value);
-/** Dollars (USDT) it takes to get those bolívares. */
-const usdtCost = computed<number>(() => (usdtRate.value > 0 ? vesToPay.value / usdtRate.value : 0));
-
-const winner = computed<'cash' | 'ves' | null>(() => {
-  if (!hasPrice.value || usdtRate.value <= 0) return null;
-  return cashCost.value < usdtCost.value ? 'cash' : 'ves';
-});
-
-const savingsAmount = computed<number>(() => Math.abs(cashCost.value - usdtCost.value));
-/** Saving of the cheaper option, relative to the more expensive one. */
-const savingsPercent = computed<number>(() => {
-  const worse = Math.max(cashCost.value, usdtCost.value);
-  return worse > 0 ? (savingsAmount.value / worse) * 100 : 0;
-});
-
-/** Discount at which cash and bolívares cost the same. */
-const breakEvenDiscount = computed<number>(() => {
-  if (usdtRate.value <= 0) return 0;
-  return Math.max(0, (1 - bcvRate.value / usdtRate.value / (1 + igtf.value)) * 100);
-});
+const igtf = computed<number>(() => metrics.value.igtfRate);
+const cashCost = computed<number>(() => metrics.value.cashCost);
+const cashCostCop = computed<number>(() => metrics.value.cashCostCop);
+const vesToPay = computed<number>(() => metrics.value.vesToPay);
+const usdtCost = computed<number>(() => metrics.value.usdtCost);
+const winner = computed<'cash' | 'ves' | null>(() => metrics.value.winner);
+const savingsAmount = computed<number>(() => metrics.value.savingsAmount);
+const igtfAmount = computed<number>(() => metrics.value.igtfAmount);
+const savingsPercent = computed<number>(() => metrics.value.savingsPercent);
+const breakEvenDiscount = computed<number>(() => metrics.value.breakEvenDiscount);
+const breakEvenUsdt = computed<number>(() => metrics.value.breakEvenUsdt);
 
 const cashDetail = computed<string>(() => {
   const parts: string[] = [];

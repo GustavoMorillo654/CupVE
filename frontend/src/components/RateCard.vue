@@ -4,7 +4,7 @@
     @click="$emit('select')"
     :aria-pressed="isActive"
     :aria-label="ariaLabel"
-    class="comic-panel pop-in group w-full p-3 sm:p-4 xl:p-5 text-left flex flex-col gap-2 sm:gap-3 xl:gap-4 sm:hover:-translate-x-0.5 sm:hover:-translate-y-0.5"
+    class="comic-panel pop-in group w-full p-3 sm:p-4 xl:p-5 text-left flex flex-col gap-2 sm:gap-3 xl:gap-4 sm:hover:-translate-x-0.5 sm:hover:-translate-y-0.5 sm:hover:shadow-[7px_7px_0px_0px_rgba(15,23,42,1)] sm:dark:hover:shadow-[7px_7px_0px_0px_rgba(52,211,153,0.5)] active:translate-x-[1px] active:translate-y-[1px] sm:active:translate-x-[2px] sm:active:translate-y-[2px]"
     :class="{
       '!border-emerald-600 !shadow-[4px_4px_0px_0px_rgba(5,150,105,1)] sm:!shadow-[6px_6px_0px_0px_rgba(5,150,105,1)] dark:!border-emerald-400 dark:!shadow-[4px_4px_0px_0px_rgba(52,211,153,0.8)] sm:dark:!shadow-[6px_6px_0px_0px_rgba(52,211,153,0.8)] -translate-x-0.5 -translate-y-0.5': isActive,
     }"
@@ -49,13 +49,15 @@
           class="text-[1.375rem] sm:text-3xl xl:text-4xl leading-none font-black tracking-tight text-slate-900 dark:text-white font-mono tabular-nums"
         />
         <span v-if="cardType === 'cucuta_cop'" class="text-xs sm:text-sm font-black whitespace-nowrap text-slate-600 dark:text-slate-400">por Bs.</span>
-        <component
-          :is="flash === 'up' ? ArrowUp : ArrowDown"
-          v-if="flash"
-          class="w-4 h-4 self-center"
-          :class="flash === 'up' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'"
-          aria-hidden="true"
-        />
+        <Transition name="badge-pop">
+          <component
+            :is="flash === 'up' ? ArrowUp : ArrowDown"
+            v-if="flash"
+            class="w-4 h-4 self-center"
+            :class="flash === 'up' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'"
+            aria-hidden="true"
+          />
+        </Transition>
       </span>
       <span class="block mt-1 xl:mt-2 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-400">
         {{ detail }}
@@ -153,7 +155,7 @@ watch(priceValue, (current, previous) => {
   flash.value = current > previous ? 'up' : 'down';
   flashKey.value += 1;
   clearTimeout(flashTimeout);
-  flashTimeout = window.setTimeout(() => (flash.value = null), 4000);
+  flashTimeout = window.setTimeout(() => (flash.value = null), 1600);
 });
 
 /**

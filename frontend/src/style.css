@@ -28,6 +28,17 @@
     transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
   }
 
+  @media (hover: hover) {
+    .comic-button:not(:disabled):hover:not(:active) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px 0px rgba(15, 23, 42, 1);
+    }
+
+    .dark .comic-button:not(:disabled):hover:not(:active) {
+      box-shadow: 4px 4px 0px 0px rgba(52, 211, 153, 0.55);
+    }
+  }
+
   .comic-input {
     @apply bg-white border-2 border-slate-900 rounded-xl font-mono font-bold shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] sm:shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] focus:shadow-[3px_3px_0px_0px_rgba(16,185,129,1)] sm:focus:shadow-[4px_4px_0px_0px_rgba(16,185,129,1)] focus:border-emerald-600 dark:bg-slate-950 dark:border-slate-400 dark:text-white dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] dark:focus:border-emerald-400;
     transition: box-shadow 150ms ease, border-color 150ms ease;
@@ -115,8 +126,8 @@
   @apply absolute inset-0 pointer-events-none;
 }
 
-.flash-up { animation: flash-up 1200ms ease-out; }
-.flash-down { animation: flash-down 1200ms ease-out; }
+.flash-up { animation: flash-up 1500ms ease-out; }
+.flash-down { animation: flash-down 1500ms ease-out; }
 
 /* Badge / icon pop (active star, copy check) */
 @keyframes badge-pop {
@@ -129,18 +140,76 @@
 .badge-pop-leave-active { transition: opacity 120ms ease, transform 120ms ease; }
 .badge-pop-leave-to { opacity: 0; transform: scale(0.5); }
 
-/* Crossfade (skeleton to content, tab panels) */
+/* Crossfade (skeleton to content) */
 .fade-enter-active { transition: opacity 260ms ease, transform 260ms ease; }
 .fade-leave-active { transition: opacity 140ms ease; }
 .fade-enter-from { opacity: 0; transform: translateY(6px); }
 .fade-leave-to { opacity: 0; }
 
-@keyframes panel-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+/* Tab panels and dynamic sub-sections */
+.tab-fade-enter-active {
+  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tab-fade-leave-active {
+  transition: opacity 130ms ease-in, transform 130ms ease-in;
+}
+.tab-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.tab-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
 }
 
-.panel-in { animation: panel-in 240ms ease-out; }
+/* Modal backdrop + bottom-sheet (mobile) / dialog scale (desktop) */
+.modal-enter-active,
+.modal-leave-active {
+  transition: opacity 220ms ease;
+}
+.modal-enter-from,
+.modal-leave-to {
+  opacity: 0;
+}
+
+.modal-enter-active .modal-sheet {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+.modal-leave-active .modal-sheet {
+  transition: transform 180ms ease-in, opacity 160ms ease-in;
+}
+.modal-enter-from .modal-sheet,
+.modal-leave-to .modal-sheet {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+@media (min-width: 640px) {
+  .modal-enter-from .modal-sheet,
+  .modal-leave-to .modal-sheet {
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+/* Live header status pulse and copy feedback */
+@keyframes status-ping {
+  0% { transform: scale(1); opacity: 0.7; }
+  75%, 100% { transform: scale(2.4); opacity: 0; }
+}
+
+.status-ping {
+  animation: status-ping 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes copy-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.copy-pop {
+  animation: copy-pop 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
 
 /* Converter fields trading places */
 .swap-move { transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -170,11 +239,4 @@
 
 .skeleton-block {
   @apply bg-slate-200 dark:bg-white/10;
-}
-
-/* Tab panels fade in when switched (tabs only exist below lg) */
-@media (max-width: 1023.98px) {
-  .panel-in-mobile {
-    animation: panel-in 240ms ease-out;
-  }
 }

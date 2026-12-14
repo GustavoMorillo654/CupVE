@@ -2,7 +2,7 @@
   <button
     type="button"
     class="comic-button min-h-11 px-3 text-sm flex items-center gap-1.5 flex-shrink-0 text-slate-950"
-    :class="copied ? 'bg-emerald-400' : 'bg-yellow-300 hover:bg-yellow-200'"
+    :class="copied ? 'bg-emerald-400 copy-pop' : 'bg-yellow-300 hover:bg-yellow-200'"
     :aria-label="label"
   >
     <Transition name="badge-pop" mode="out-in">
