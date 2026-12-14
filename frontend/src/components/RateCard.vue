@@ -45,6 +45,7 @@
         <span class="text-xs sm:text-sm font-black text-slate-600 dark:text-slate-400">{{ pricePrefix }}</span>
         <AnimatedNumber
           :value="priceValue"
+          :maxDecimals="cardType === 'cucuta_cop' ? 4 : undefined"
           class="text-[1.375rem] sm:text-3xl leading-none font-black tracking-tight text-slate-900 dark:text-white font-mono tabular-nums"
         />
         <span v-if="cardType === 'cucuta_cop'" class="text-xs sm:text-sm font-black whitespace-nowrap text-slate-600 dark:text-slate-400">por Bs.</span>
@@ -138,7 +139,7 @@ const freshness = computed<string>(() => {
 
 const ariaLabel = computed<string>(
   () =>
-    `${props.rateItem.name}: ${pricePrefix.value} ${formatNumber(priceValue.value)}${
+    `${props.rateItem.name}: ${pricePrefix.value} ${formatNumber(priceValue.value, 2, props.cardType === 'cucuta_cop' ? 4 : 2)}${
       props.cardType === 'cucuta_cop' ? ' por bolívar' : ''
     }. ${freshness.value}. Usar en el conversor`
 );

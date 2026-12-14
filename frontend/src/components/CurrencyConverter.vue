@@ -239,7 +239,7 @@ const appliedRateText = computed<string>(() => {
     return `1 USD = ${formatNumber(option.sell || 3200, 0, 2)} COP`;
   }
   if (isCop.value) {
-    return `1 Bs. = ${formatNumber(option.buy || 0)} COP`;
+    return `1 Bs. = ${formatNumber(option.buy || 0, 2, 4)} COP`;
   }
   return `1 ${option.currencyCode} = Bs. ${formatNumber(option.rate)}`;
 });

@@ -152,7 +152,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { Sparkles } from 'lucide-vue-next';
 import type { RatesResponse } from '../types/rates';
 import { formatNumber, copyText } from '../utils/format';
@@ -176,6 +176,11 @@ const priceInput = ref<string>(props.mode === 'discount' ? '32' : '100');
 const discountInput = ref<string>('20');
 const discountHasIgtf = ref<boolean>(false);
 const hasCopied = ref<boolean>(false);
+
+// The discount cannot exceed the whole price.
+watch(discountInput, (value) => {
+  if (parseFloat(value) > 100) discountInput.value = '100';
+});
 
 const price = computed<number>(() => Math.max(0, parseFloat(priceInput.value) || 0));
 const hasPrice = computed<boolean>(() => price.value > 0);
@@ -265,6 +270,9 @@ const copyComparison = async (): Promise<void> => {
     `• En bolívares: Bs. ${formatNumber(vesToPay.value)} = ${formatNumber(usdtCost.value)} USDT (a Bs. ${formatNumber(usdtRate.value)})`,
     `• ${verdictTitle.value}. ${verdictDetail.value}`,
   ];
+  if (isDiscount.value) {
+    lines.push(`• El descuento conviene solo si pasa de ${formatNumber(breakEvenDiscount.value, 1)} %.`);
+  }
 
   try {
     await copyText(lines.join('\n'));

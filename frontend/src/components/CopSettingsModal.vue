@@ -5,7 +5,7 @@
         v-if="open"
         class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 bg-slate-950/60"
         @click.self="$emit('close')"
-        @keydown.esc="$emit('close')"
+        @keydown.tab="trapFocus"
       >
         <form
           ref="dialogRef"
@@ -74,7 +74,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { X } from 'lucide-vue-next';
 import type { RateItem } from '../types/rates';
 import { useCopRates } from '../composables/useCopRates';
@@ -119,10 +119,45 @@ watch(
     if (!isOpen) return;
     copPerUsd.value = manualCop.value.copPerUsd?.toString() ?? '';
     copPerVes.value = manualCop.value.copPerVes?.toString() ?? '';
+    opener = document.activeElement as HTMLElement | null;
     await nextTick();
     dialogRef.value?.querySelector<HTMLInputElement>('input')?.focus();
   }
 );
+
+// Element that opened the dialog, to give the focus back on close.
+let opener: HTMLElement | null = null;
+watch(
+  () => props.open,
+  (isOpen) => {
+    if (isOpen) {
+      document.addEventListener('keydown', closeOnEscape);
+    } else {
+      document.removeEventListener('keydown', closeOnEscape);
+      opener?.focus();
+    }
+  }
+);
+onBeforeUnmount(() => document.removeEventListener('keydown', closeOnEscape));
+
+const closeOnEscape = (event: KeyboardEvent): void => {
+  if (event.key === 'Escape') emit('close');
+};
+
+/** Keeps Tab inside the dialog. */
+const trapFocus = (event: KeyboardEvent): void => {
+  const focusable = dialogRef.value?.querySelectorAll<HTMLElement>('button, input');
+  if (!focusable?.length) return;
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+};
 
 const save = (): void => {
   saveManualCop({

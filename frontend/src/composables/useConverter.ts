@@ -255,7 +255,7 @@ export function useConverter(ratesRef: Ref<RatesResponse | null>) {
       const copUsd = formatNumber(option.sell || 3200, 0, 2);
       textToCopy = `${foreignVal} COP = $${targetVal} USD (${option.label}: 1 USD = ${copUsd} COP)`;
     } else if (isCop) {
-      textToCopy = `${foreignVal} COP = Bs. ${targetVal} (${option.label}: 1 Bs. = ${formatNumber(option.buy || 0)} COP)`;
+      textToCopy = `${foreignVal} COP = Bs. ${targetVal} (${option.label}: 1 Bs. = ${formatNumber(option.buy || 0, 2, 4)} COP)`;
     } else {
       textToCopy = `${foreignVal} ${option.currencyCode} = Bs. ${targetVal} (${option.label}: Bs. ${formatNumber(option.rate)})`;
     }
