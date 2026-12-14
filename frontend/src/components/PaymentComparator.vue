@@ -145,7 +145,7 @@
       </div>
       <p v-if="verdictDetail" class="text-sm font-semibold leading-snug mt-0.5">{{ verdictDetail }}</p>
       <p v-if="hasPrice && isDiscount" class="text-sm font-semibold leading-snug mt-0.5">
-        El descuento conviene solo si pasa de {{ formatNumber(breakEvenDiscount, 1) }} %.
+        El descuento conviene solo si pasa de {{ formatNumber(breakEvenDiscount, 2) }} %.
       </p>
     </div>
   </section>
@@ -271,7 +271,7 @@ const copyComparison = async (): Promise<void> => {
     `• ${verdictTitle.value}. ${verdictDetail.value}`,
   ];
   if (isDiscount.value) {
-    lines.push(`• El descuento conviene solo si pasa de ${formatNumber(breakEvenDiscount.value, 1)} %.`);
+    lines.push(`• El descuento conviene solo si pasa de ${formatNumber(breakEvenDiscount.value, 2)} %.`);
   }
 
   try {
