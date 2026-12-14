@@ -4,71 +4,177 @@
 
 @layer base {
   html, body {
-    @apply min-h-screen font-sans antialiased text-slate-800 bg-slate-50 transition-colors duration-300 dark:text-slate-100 dark:bg-slate-950 overflow-x-hidden max-w-full;
+    @apply min-h-screen font-sans antialiased text-slate-800 bg-slate-50 dark:text-slate-100 dark:bg-slate-950 overflow-x-hidden max-w-full;
+  }
+
+  :focus-visible {
+    @apply outline outline-[3px] outline-offset-2 outline-emerald-600 dark:outline-emerald-300;
   }
 }
 
-/* Glassmorphism & Comic panel custom component classes */
+/* Comic panel component classes */
 @layer components {
   .comic-panel {
-    @apply relative overflow-hidden backdrop-blur-xl bg-white/90 border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] sm:shadow-[5px_5px_0px_0px_rgba(15,23,42,1)] rounded-2xl transition-all duration-200 dark:bg-slate-900/85 dark:border-slate-200/80 dark:shadow-[3px_3px_0px_0px_rgba(52,211,153,0.5)] sm:dark:shadow-[5px_5px_0px_0px_rgba(52,211,153,0.5)];
-  }
-
-  .comic-panel:hover {
-    @apply sm:translate-x-[-2px] sm:translate-y-[-2px] sm:shadow-[7px_7px_0px_0px_rgba(15,23,42,1)] sm:dark:shadow-[7px_7px_0px_0px_rgba(52,211,153,0.6)];
+    @apply relative overflow-hidden bg-white border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] sm:shadow-[5px_5px_0px_0px_rgba(15,23,42,1)] rounded-2xl dark:bg-slate-900 dark:border-slate-500 dark:shadow-[3px_3px_0px_0px_rgba(52,211,153,0.35)] sm:dark:shadow-[5px_5px_0px_0px_rgba(52,211,153,0.35)];
+    transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease, background-color 200ms ease;
   }
 
   .comic-badge {
-    @apply inline-flex items-center gap-1 px-2 py-0.5 text-[10px] sm:text-xs font-black uppercase tracking-wider whitespace-nowrap border-2 border-slate-900 rounded-lg shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] dark:border-white dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.8)];
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-black uppercase tracking-wide whitespace-nowrap border-2 border-slate-900 rounded-lg shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] dark:border-slate-200 dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.5)];
   }
 
   .comic-button {
-    @apply border-2 border-slate-900 rounded-xl font-black shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] sm:shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] active:translate-x-[1px] active:translate-y-[1px] sm:active:translate-x-[2px] sm:active:translate-y-[2px] active:shadow-none transition-all duration-150 dark:border-slate-200 dark:shadow-[2px_2px_0px_0px_rgba(52,211,153,0.4)] sm:dark:shadow-[3px_3px_0px_0px_rgba(52,211,153,0.4)];
+    @apply border-2 border-slate-900 rounded-xl font-black shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] sm:shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] active:translate-x-[1px] active:translate-y-[1px] sm:active:translate-x-[2px] sm:active:translate-y-[2px] active:shadow-none dark:border-slate-300 dark:shadow-[2px_2px_0px_0px_rgba(52,211,153,0.4)] sm:dark:shadow-[3px_3px_0px_0px_rgba(52,211,153,0.4)];
+    transition: transform 150ms ease, box-shadow 150ms ease, background-color 150ms ease, color 150ms ease;
   }
 
   .comic-input {
-    @apply bg-white border-2 border-slate-900 rounded-xl font-mono font-bold shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] sm:shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] focus:shadow-[3px_3px_0px_0px_rgba(16,185,129,1)] sm:focus:shadow-[4px_4px_0px_0px_rgba(16,185,129,1)] focus:border-emerald-600 outline-none transition-all dark:bg-slate-950 dark:border-slate-300 dark:text-white dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] dark:focus:border-emerald-400;
+    @apply bg-white border-2 border-slate-900 rounded-xl font-mono font-bold shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] sm:shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] focus:shadow-[3px_3px_0px_0px_rgba(16,185,129,1)] sm:focus:shadow-[4px_4px_0px_0px_rgba(16,185,129,1)] focus:border-emerald-600 dark:bg-slate-950 dark:border-slate-400 dark:text-white dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)] dark:focus:border-emerald-400;
+    transition: box-shadow 150ms ease, border-color 150ms ease;
   }
 
-  .glass-card {
-    @apply relative overflow-hidden backdrop-blur-xl bg-white/85 border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] sm:shadow-[5px_5px_0px_0px_rgba(15,23,42,1)] text-slate-800 rounded-2xl transition-all duration-200 dark:bg-slate-900/80 dark:border-slate-300/80 dark:shadow-[3px_3px_0px_0px_rgba(52,211,153,0.4)] sm:dark:shadow-[5px_5px_0px_0px_rgba(52,211,153,0.4)] dark:text-slate-100;
+  /* Inner boxes: lighter than the main panels so the page keeps a hierarchy. */
+  .comic-box {
+    @apply rounded-xl border-2 border-slate-900/80 dark:border-slate-600;
   }
 
-  .glass-panel {
-    @apply backdrop-blur-md bg-white/90 border-2 border-slate-900 text-slate-800 rounded-xl shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] sm:shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] transition-all duration-200 dark:bg-slate-900/70 dark:border-slate-300/80 dark:text-slate-200 dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.2)];
+  .segmented {
+    @apply flex gap-1 rounded-xl border-2 border-slate-900 bg-white p-1 dark:bg-slate-900 dark:border-slate-500;
   }
 
-  .glass-input {
-    @apply bg-white border-2 border-slate-900 focus:border-emerald-600 text-slate-900 placeholder-slate-400 rounded-xl outline-none shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] transition-all duration-150 dark:bg-slate-950 dark:border-slate-300 dark:text-white dark:placeholder-slate-500 dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.15)];
-  }
-
-  .glass-button {
-    @apply backdrop-blur-md bg-white hover:bg-slate-100 border-2 border-slate-900 text-slate-900 shadow-[2px_2px_0px_0px_rgba(15,23,42,1)] sm:shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-xl font-bold transition-all duration-150 dark:bg-slate-800 dark:hover:bg-slate-700 dark:border-slate-300 dark:text-slate-100 dark:shadow-[2px_2px_0px_0px_rgba(52,211,153,0.4)];
-  }
-
-  .glass-button-primary {
-    @apply bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-2 border-slate-900 shadow-[3px_3px_0px_0px_rgba(15,23,42,1)] sm:shadow-[4px_4px_0px_0px_rgba(15,23,42,1)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none rounded-xl font-black transition-all duration-150 dark:bg-emerald-400 dark:hover:bg-emerald-300 dark:border-white dark:text-slate-950;
+  .segmented-item {
+    @apply flex-1 min-h-11 px-2 rounded-lg text-sm font-black flex items-center justify-center gap-1.5 text-slate-700 dark:text-slate-300;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 }
 
-/* Background animated mesh radial gradients */
+/* Slowly drifting background gradients (transform only, so it stays on the compositor). */
 .mesh-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: 
-    radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.10) 0%, transparent 40%),
-    radial-gradient(circle at 50% 85%, rgba(244, 114, 182, 0.08) 0%, transparent 45%),
-    #f8fafc;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.mesh-bg::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 80% 25%, rgba(59, 130, 246, 0.10) 0%, transparent 35%),
+    radial-gradient(circle at 50% 80%, rgba(244, 114, 182, 0.08) 0%, transparent 40%);
+  animation: mesh-drift 40s ease-in-out infinite alternate;
+  will-change: transform;
 }
 
 .dark .mesh-bg {
-  background: 
-    radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.15) 0%, transparent 45%),
-    radial-gradient(circle at 85% 20%, rgba(59, 130, 246, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 50% 85%, rgba(139, 92, 246, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
-    #030712;
+  background: #030712;
+}
+
+.dark .mesh-bg::before {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 25%, rgba(59, 130, 246, 0.12) 0%, transparent 35%),
+    radial-gradient(circle at 50% 80%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 75% 75%, rgba(16, 185, 129, 0.08) 0%, transparent 35%);
+}
+
+@keyframes mesh-drift {
+  0% { transform: translate3d(-4%, -3%, 0) rotate(0deg); }
+  50% { transform: translate3d(4%, 2%, 0) rotate(4deg); }
+  100% { transform: translate3d(-2%, 5%, 0) rotate(-3deg); }
+}
+
+/* Comic "pop" entrance, staggered with --i */
+@keyframes pop-in {
+  0% { opacity: 0; transform: translateY(14px) scale(0.94); }
+  60% { opacity: 1; transform: translateY(-3px) scale(1.02); }
+  100% { opacity: 1; transform: none; }
+}
+
+.pop-in {
+  animation: pop-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Rate moved up / down */
+@keyframes flash-up {
+  0%, 100% { background-color: transparent; }
+  25% { background-color: rgba(16, 185, 129, 0.35); }
+}
+
+@keyframes flash-down {
+  0%, 100% { background-color: transparent; }
+  25% { background-color: rgba(244, 63, 94, 0.35); }
+}
+
+.flash-overlay {
+  @apply absolute inset-0 pointer-events-none;
+}
+
+.flash-up { animation: flash-up 1200ms ease-out; }
+.flash-down { animation: flash-down 1200ms ease-out; }
+
+/* Badge / icon pop (active star, copy check) */
+@keyframes badge-pop {
+  0% { opacity: 0; transform: scale(0.3) rotate(-12deg); }
+  70% { opacity: 1; transform: scale(1.15) rotate(3deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+.badge-pop-enter-active { animation: badge-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.badge-pop-leave-active { transition: opacity 120ms ease, transform 120ms ease; }
+.badge-pop-leave-to { opacity: 0; transform: scale(0.5); }
+
+/* Crossfade (skeleton to content, tab panels) */
+.fade-enter-active { transition: opacity 260ms ease, transform 260ms ease; }
+.fade-leave-active { transition: opacity 140ms ease; }
+.fade-enter-from { opacity: 0; transform: translateY(6px); }
+.fade-leave-to { opacity: 0; }
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.panel-in { animation: panel-in 240ms ease-out; }
+
+/* Converter fields trading places */
+.swap-move { transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Theme switch: the circular reveal is driven from JS */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .mesh-bg::before {
+    animation: none;
+  }
+}
+
+.skeleton-block {
+  @apply bg-slate-200 dark:bg-white/10;
+}
+
+/* Tab panels fade in when switched (tabs only exist below lg) */
+@media (max-width: 1023.98px) {
+  .panel-in-mobile {
+    animation: panel-in 240ms ease-out;
+  }
 }

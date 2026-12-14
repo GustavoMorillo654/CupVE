@@ -38,7 +38,9 @@ class RateService:
         response.raise_for_status()
         data = response.json()
 
-        rate_value = float(data.get("promedio", 0.0))
+        rate_value = float(data.get("promedio") or 0.0)
+        if rate_value <= 0:
+            raise ValueError(f"DolarApi returned no rate for {currency_code}")
         update_time = data.get("fechaActualizacion") or datetime.now(timezone.utc).isoformat()
 
         return RateItem(
@@ -113,6 +115,7 @@ class RateService:
         to the official Colombia TRM API, and calculate the border cross-rate with Bolívares.
         """
         cop_per_usd = 3200.0
+        is_reference = True
         headers = {
             "User-Agent": DEFAULT_USER_AGENT,
             "Content-Type": "application/json",
@@ -135,6 +138,7 @@ class RateService:
                 prices = [float(item["adv"]["price"]) for item in data if "adv" in item and "price" in item["adv"]]
                 if prices:
                     cop_per_usd = sum(prices[:3]) / len(prices[:3])
+                    is_reference = False
         except Exception as exc:
             logger.warning("Binance P2P COP fetch failed, trying TRM fallback: %s", exc)
             try:
@@ -144,6 +148,7 @@ class RateService:
                     trm_data = trm_res.json()
                     if trm_data and "valor" in trm_data[0]:
                         cop_per_usd = float(trm_data[0]["valor"])
+                        is_reference = False
             except Exception as trm_exc:
                 logger.error("Colombia TRM fallback failed: %s", trm_exc)
 
@@ -168,6 +173,7 @@ class RateService:
             sell=cop_per_usd,
             source="Mercado Cúcuta (Frontera)",
             last_updated=datetime.now(timezone.utc).isoformat(),
+            is_fallback=is_reference,
         )
 
     async def get_all_rates(self, force_refresh: bool = False) -> RatesResponse:
@@ -205,16 +211,15 @@ class RateService:
 
                 results = await asyncio.gather(bcv_usd_task, bcv_eur_task, binance_task, return_exceptions=True)
 
-                # Handle individual errors with fallback to previous cache if available
-                bcv_usd = results[0] if not isinstance(results[0], Exception) else (
-                    self._cached_rates.bcv_usd if self._cached_rates else None
-                )
-                bcv_eur = results[1] if not isinstance(results[1], Exception) else (
-                    self._cached_rates.bcv_eur if self._cached_rates else None
-                )
-                binance_usdt = results[2] if not isinstance(results[2], Exception) else (
-                    self._cached_rates.binance_usdt if self._cached_rates else None
-                )
+                # Handle individual errors with fallback to previous cache if available,
+                # flagged so clients can tell it is not a fresh value
+                def previous(item: Optional[RateItem]) -> Optional[RateItem]:
+                    return item.model_copy(update={"is_fallback": True}) if item else None
+
+                cached = self._cached_rates
+                bcv_usd = results[0] if not isinstance(results[0], Exception) else previous(cached.bcv_usd if cached else None)
+                bcv_eur = results[1] if not isinstance(results[1], Exception) else previous(cached.bcv_eur if cached else None)
+                binance_usdt = results[2] if not isinstance(results[2], Exception) else previous(cached.binance_usdt if cached else None)
 
                 if isinstance(results[0], Exception):
                     logger.error("Failed to fetch BCV USD: %s", results[0])
@@ -229,7 +234,7 @@ class RateService:
                     cucuta_cop = await self._fetch_cucuta_cop_rates(client, ref_usd_ves)
                 except Exception as cop_exc:
                     logger.error("Failed to fetch Cucuta COP: %s", cop_exc)
-                    cucuta_cop = self._cached_rates.cucuta_cop if self._cached_rates else RateItem(
+                    cucuta_cop = previous(cached.cucuta_cop) if cached else RateItem(
                         name="Peso Cúcuta",
                         currency="COP",
                         symbol="COP",
@@ -238,6 +243,7 @@ class RateService:
                         sell=3200.0,
                         source="Mercado Cúcuta (Frontera)",
                         last_updated=now.isoformat(),
+                        is_fallback=True,
                     )
 
                 # If completely empty and failed, raise runtime error
