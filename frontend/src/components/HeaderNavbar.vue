@@ -5,7 +5,7 @@
       <BrandLogo>
         <template #status>
           <p
-            class="text-xs font-semibold flex items-center gap-1.5 leading-tight"
+            class="max-w-full text-xs font-semibold flex items-center gap-1.5 leading-tight"
             :class="isStale ? 'text-amber-800 dark:text-amber-300' : 'text-slate-600 dark:text-slate-400'"
           >
             <span class="relative flex h-2 w-2 flex-shrink-0" aria-hidden="true">

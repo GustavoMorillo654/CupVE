@@ -9,12 +9,13 @@
     </span>
 
     <!-- Wordmark SVG vectorial diseñado para CupVE -->
-    <div class="min-w-0 flex flex-col">
+    <div class="min-w-0 flex flex-col items-start">
       <h1 class="sr-only">CupVE</h1>
       <svg
         xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 118 34"
-        class="h-7 sm:h-8 w-auto text-slate-900 dark:text-white overflow-visible"
+        viewBox="1.6 0 116 34"
+        preserveAspectRatio="xMinYMid meet"
+        class="h-7 sm:h-8 w-auto self-start text-slate-900 dark:text-white overflow-visible"
         aria-hidden="true"
       >
         <!-- Letra C -->
