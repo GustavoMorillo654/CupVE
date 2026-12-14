@@ -49,7 +49,7 @@
     <TransitionGroup
       tag="div"
       move-class="swap-move"
-      class="grid grid-cols-1 sm:grid-cols-[1fr,auto,1fr] gap-2.5 sm:gap-3 items-end"
+      class="grid grid-cols-1 sm:grid-cols-[1fr,auto,1fr] lg:grid-cols-1 xl:grid-cols-[1fr,auto,1fr] gap-2.5 sm:gap-3 items-end"
     >
       <template v-for="(field, position) in orderedFields" :key="field.id">
         <div class="flex flex-col gap-1.5" :class="position === 0 ? 'order-1' : 'order-3'">
@@ -77,7 +77,7 @@
         key="swap"
         type="button"
         @click="handleSwap"
-        class="comic-button order-2 w-11 h-11 sm:mb-1 mx-auto bg-yellow-300 hover:bg-yellow-200 text-slate-950 flex items-center justify-center"
+        class="comic-button order-2 w-11 h-11 sm:mb-1 lg:mb-0 xl:mb-1 mx-auto bg-yellow-300 hover:bg-yellow-200 text-slate-950 flex items-center justify-center"
         aria-label="Invertir el orden de las monedas"
       >
         <ArrowLeftRight
