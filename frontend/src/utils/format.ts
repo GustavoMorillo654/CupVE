@@ -22,11 +22,15 @@ export function formatNumber(value: number, minDecimals: number = 2, maxDecimals
  * Returns null when the text is not a valid non-negative number.
  */
 export function parseLocaleNumber(raw: string): number | null {
-  const text = raw.trim().replace(/\s/g, '');
+  // Tolerates pasted amounts such as "$ 3.200" or "3.200 COP".
+  const text = raw.replace(/\s/g, '').replace(/^[^\d.,-]+|[^\d.,]+$/g, '');
   if (!/^\d[\d.,]*$|^[.,]\d+$/.test(text)) return null;
 
   let normalized: string;
-  if (text.includes(',')) {
+  if (/^\d{1,3}(,\d{3})+\.\d+$/.test(text)) {
+    // "1,234.56": comma thousands with a dot decimal.
+    normalized = text.replace(/,/g, '');
+  } else if (text.includes(',')) {
     if ((text.match(/,/g) || []).length > 1) return null;
     normalized = text.replace(/\./g, '').replace(',', '.');
   } else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(text)) {

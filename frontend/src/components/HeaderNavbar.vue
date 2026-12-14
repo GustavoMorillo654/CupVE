@@ -1,17 +1,11 @@
 <template>
   <header class="w-full sticky top-0 z-30 px-3 sm:px-4 py-2 sm:py-2.5 bg-white dark:bg-slate-950 border-b-2 border-slate-900 dark:border-slate-500">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+    <div class="max-w-[90rem] lg:px-4 mx-auto flex items-center justify-between gap-2 sm:gap-4">
       <!-- Logo and App Title -->
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <img
-          src="/logo.webp"
-          alt=""
-          width="44"
-          height="44"
-          class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 border-slate-900 dark:border-slate-500 flex-shrink-0 bg-slate-950"
-        />
+        <img src="/favicon.svg" alt="" width="40" height="40" class="w-10 h-10 flex-shrink-0" />
         <div class="min-w-0">
-          <h1 class="text-lg sm:text-xl leading-tight font-black text-slate-900 dark:text-white tracking-tight">
+          <h1 class="font-display text-xl sm:text-2xl leading-tight font-bold text-slate-900 dark:text-white tracking-tight">
             Cup<span class="text-emerald-700 dark:text-emerald-400">VE</span>
           </h1>
           <p

@@ -12,6 +12,8 @@ export interface RateItem {
   lastUpdated: string;
   /** True when the provider failed and this is a previous or reference value. */
   isFallback?: boolean;
+  /** True when the user typed this rate (peso rates only). */
+  isManual?: boolean;
 }
 
 /**

@@ -1,5 +1,5 @@
 <template>
-  <section class="comic-panel p-4 sm:p-6 h-full flex flex-col gap-4" aria-labelledby="converter-title">
+  <section class="comic-panel p-4 sm:p-6 xl:p-7 h-full flex flex-col gap-4" aria-labelledby="converter-title">
     <!-- Header -->
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
@@ -34,13 +34,22 @@
       >
         Pesos ⇄ Dólares
       </button>
+      <button
+        type="button"
+        @click="$emit('configureCop')"
+        class="segmented-item !flex-none !px-3"
+        aria-label="Configurar tasas de pesos"
+      >
+        <Settings2 class="w-4 h-4" aria-hidden="true" />
+        <span class="hidden sm:inline">Tasas</span>
+      </button>
     </div>
 
     <!-- Amount fields: they trade places when the direction is swapped -->
     <TransitionGroup
       tag="div"
       move-class="swap-move"
-      class="grid grid-cols-1 sm:grid-cols-[1fr,auto,1fr] gap-2.5 sm:gap-3 items-end"
+      class="grid grid-cols-1 sm:grid-cols-[1fr,auto,1fr] lg:grid-cols-1 xl:grid-cols-[1fr,auto,1fr] gap-2.5 sm:gap-3 items-end"
     >
       <template v-for="(field, position) in orderedFields" :key="field.id">
         <div class="flex flex-col gap-1.5" :class="position === 0 ? 'order-1' : 'order-3'">
@@ -68,7 +77,7 @@
         key="swap"
         type="button"
         @click="handleSwap"
-        class="comic-button order-2 w-11 h-11 sm:mb-1 mx-auto bg-yellow-300 hover:bg-yellow-200 text-slate-950 flex items-center justify-center"
+        class="comic-button order-2 w-11 h-11 sm:mb-1 lg:mb-0 xl:mb-1 mx-auto bg-yellow-300 hover:bg-yellow-200 text-slate-950 flex items-center justify-center"
         aria-label="Invertir el orden de las monedas"
       >
         <ArrowLeftRight
@@ -123,7 +132,7 @@
 
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue';
-import { ArrowLeftRight } from 'lucide-vue-next';
+import { ArrowLeftRight, Settings2 } from 'lucide-vue-next';
 import type { RatesResponse, RateKey } from '../types/rates';
 import { useConverter } from '../composables/useConverter';
 import { formatNumber } from '../utils/format';
@@ -138,6 +147,7 @@ interface Props {
 const props = defineProps<Props>();
 const emit = defineEmits<{
   (e: 'rateChange', key: RateKey): void;
+  (e: 'configureCop'): void;
 }>();
 const ratesRef = toRef(props, 'rates');
 
@@ -226,10 +236,10 @@ const appliedRateText = computed<string>(() => {
   const option = activeRateOption.value;
   if (!option) return '';
   if (targetIsUsd.value) {
-    return `1 USD = ${formatNumber(Math.round((option.sell || 3200) / 100) * 100, 0)} COP`;
+    return `1 USD = ${formatNumber(option.sell || 3200, 0, 2)} COP`;
   }
   if (isCop.value) {
-    return `1 Bs. = ${formatNumber(option.buy || 0)} COP`;
+    return `1 Bs. = ${formatNumber(option.buy || 0, 2, 4)} COP`;
   }
   return `1 ${option.currencyCode} = Bs. ${formatNumber(option.rate)}`;
 });
